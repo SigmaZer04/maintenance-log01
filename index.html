@@ -74,3 +74,5 @@ function toggleFavorite(n){data.favorites=data.favorites.includes(n)?data.favori
 function renderFavorites(){let root=$('favoritesList');if(!root)return;root.replaceChildren();let names=data.favorites.filter(n=>data.equipmentDirectory.includes(n)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));$('favoritesCount').textContent=names.length+' items';if(!names.length)root.append(element('small','No favorites yet.'));for(let n of names){let r=element('div',undefined,'row partitem'),b=action(n,()=>workHistory(n));b.className='directoryName';r.append(b,starButton(true,()=>{toggleFavorite(n);renderDirectories()}));root.append(r)}}
 initDirectories();applyLayout();theme(data.theme||'dark');rollover();render();switchTab(visiblePages().includes('today')?'today':visiblePages()[0]);
 </script></body></html>
+
+
