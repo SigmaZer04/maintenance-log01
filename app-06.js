@@ -1,1 +1,0 @@
-(()=>{const nav=document.getElementById('tabs');function fit(){const top=nav.getBoundingClientRect().top;document.documentElement.style.setProperty('--nav-clear200',Math.max(0,innerHeight-top)+20+'px')}new ResizeObserver(fit).observe(nav);window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);fit()})();
