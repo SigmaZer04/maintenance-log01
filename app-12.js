@@ -1,1 +1,0 @@
-(()=>{const f=document.querySelector('.settingsFooter107');if(f){const sync=()=>document.documentElement.style.setProperty('--settings-footer49',f.offsetHeight+'px');new ResizeObserver(sync).observe(f);sync()}})();
