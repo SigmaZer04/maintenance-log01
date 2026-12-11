@@ -473,3 +473,21 @@ Existing popup layout recognizes action rows before wrapping actions. Structural
 
 ## V2.0.179 startup and diagnostics
 MasterIcons must initialize before first setIcon call. MasterDiagnostics is the independent early error handler, bounded to 50 entries in a separate localStorage key. No polling or observers. Emergency controls intentionally independent of main UI. Settings exposes log. Error messages may contain contextual information; review before sharing.
+
+## V2.0.180 checkbox reference
+Standard checkboxes use the single global input[type=checkbox] rule with explicit WebKit appearance reset, border-box sizing and accent fill/border when checked. To-do and notification rows inherit this rule; larger Settings controls retain their intentional dimensions. Removed duplicate checkbox rules. No state or notification logic changes.
+
+## Startup performance diagnostics (V181)
+The existing MasterDiagnostics stage tracker records elapsed time between script stages and DOM readiness using performance.now(). Reports include session-only startup timings; no new polling, persistent timing storage or observers. Timings include intervening parsing and are not isolated function benchmarks. Keep MasterIcons before its first startup use.
+
+## V2.0.182 - Lazy History rendering
+The existing refreshViews history renderer creates date headers immediately and builds each date content on its first open (native details toggle). Content remains mounted until the next normal history refresh. No persistent cache, startup reorder, or storage changes. Verify nested History navigation, search, and PDF export on device.
+
+## V2.0.183 — Storage efficiency
+The existing save operation reads the persisted record once and passes that exact snapshot to recordDirectory92 for directory change tracking, then compares it against the serialized updated state. No persistent cache, schema changes, or deferred writes. Preserve synchronous save failure reporting and maintenance-saved notification. Live device testing remains required.
+
+## Cache lifecycle (V2.0.184)
+The existing service worker owns maintenance-v2.0.<number>-beta caches. Activation removes only obsolete caches matching that version series. Preserve unrelated caches, offline shell precaching, normal worker activation and record storage. Do not force activation or reload while work is active. Cache cleanup is origin-wide within this version namespace; separate deployments should use distinct namespaces if hosted on the same origin.
+
+## V2.0.185 regression audit
+Release candidate: V184 application logic unchanged; version and cache identifiers updated. All 23 inline scripts and service worker pass Node syntax checks. MasterIcons declaration precedes initial setIcon call; Work Log panel defaults closed. Browser regression attempt blocked by environment administrator (local HTTP navigation); live startup, navigation, storage, offline updates and performance remain unverified. Do not treat static checks as runtime validation. Preserve V179 initialization order and permanent diagnostics.
