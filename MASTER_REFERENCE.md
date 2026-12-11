@@ -1,0 +1,454 @@
+# Maintenance | Log — Master reference (V2.0.165)
+
+## Development contract
+Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox blue, trash red, separators white. Preserve stored data and calculation semantics.
+
+## Existing shared entry points
+- Icons: MasterIcons, setIcon, actionIcon, iconAction.
+- UI: element, makeDialog, action, searchField80, paintStar.
+- Labor: settle, rollover, tick, totalFor, setTimerText161.
+- Navigation: switchTab, visiblePages, applyLayout.
+- Scheduling: nextOccurrence, occurrences, forecast32.
+- Storage, attachments, validation and combustion: retain existing implementations until individually audited and tested.
+
+These are source references, not a claim that all callers have been migrated. Do not rewrite functional logic merely to consolidate naming.
+
+## CSS token inventory
+- `--accent`
+- `--action-gap`
+- `--action-radius`
+- `--action-size`
+- `--bar-radius`
+- `--button`
+- `--checked-fill`
+- `--compact-field-padding`
+- `--content-buffer`
+- `--danger-icon`
+- `--directory-arrow-font`
+- `--dropdown-1`
+- `--dropdown-2`
+- `--dropdown-3`
+- `--dropdown-arrow-flex`
+- `--dropdown-arrow-width`
+- `--field-font-size`
+- `--field-padding`
+- `--field-radius`
+- `--field-scroll-clearance`
+- `--icon-detail55`
+- `--icon-outline55`
+- `--line`
+- `--muted`
+- `--nest-head`
+- `--nest-head1`
+- `--nest-head2`
+- `--nest-head3`
+- `--nest-head4`
+- `--nest-head5`
+- `--nest-head6`
+- `--nest-shade`
+- `--nest1`
+- `--nest2`
+- `--nest3`
+- `--nest4`
+- `--nest5`
+- `--nest6`
+- `--page-max-width`
+- `--panel`
+- `--part-outline`
+- `--popup-action-margin`
+- `--row-buffer`
+- `--search-action-size`
+- `--standard-row-height`
+- `--status-active`
+- `--status-completed`
+- `--status-held`
+- `--surface`
+- `--trailing64`
+- `--ui-button`
+- `--ui-radius`
+- `--value-text`
+
+## Existing named functions (inventory, including local functions)
+- `action`
+- `actionIcon`
+- `actionRow80`
+- `add`
+- `addController`
+- `addFurnace`
+- `addParam`
+- `agendaReminderDate`
+- `annualEvents61`
+- `annualPolicy67`
+- `annualRecord61`
+- `annualRows61`
+- `api`
+- `appAlert89`
+- `appDialog89`
+- `apply`
+- `applyAccent`
+- `applyLayout`
+- `attachmentButtons`
+- `autoBackup38`
+- `autoSummary71`
+- `bars`
+- `bdCell`
+- `bdHeader`
+- `bindDuration`
+- `brandMigration`
+- `breakdown`
+- `btn`
+- `calendarPdf81`
+- `cancel97`
+- `canonicalBrand`
+- `catEditor`
+- `change`
+- `check`
+- `choice`
+- `clearRows`
+- `clearWork`
+- `close`
+- `colors`
+- `commit`
+- `compact`
+- `compactField96`
+- `compactInterval68`
+- `compare`
+- `complete`
+- `complete41`
+- `completedJobs79`
+- `compressPhoto`
+- `confirmEntry`
+- `consolidate43`
+- `date90`
+- `dateEditor54`
+- `dateLabel`
+- `dateRow`
+- `dateText`
+- `dbOp`
+- `detail`
+- `details`
+- `diagram`
+- `dialogButtons`
+- `diff95`
+- `directoryChangesView92`
+- `directoryEligible`
+- `directoryPdf81`
+- `directorySnapshot92`
+- `dot`
+- `download`
+- `draw`
+- `draw98`
+- `due67`
+- `dueLabel77`
+- `edit`
+- `editHistoryDuration103`
+- `editJobNotes`
+- `editor`
+- `element`
+- `eligibleIn`
+- `enhanceSelect`
+- `entry`
+- `equipmentDocuments41`
+- `equipmentFor`
+- `equipmentParts`
+- `equipmentSuggestion`
+- `eraseDialog81`
+- `esc81`
+- `export38`
+- `exportActions85`
+- `exportSummary81`
+- `field`
+- `finishSchedule`
+- `fit`
+- `fix`
+- `forecast32`
+- `forecastDot32`
+- `groupActions90`
+- `groupEditor42`
+- `held149`
+- `historyFiltered82`
+- `historyGroup`
+- `historyJobs82`
+- `historyMatch`
+- `historyPdf81`
+- `historyTotal82`
+- `historyView`
+- `historyWeek60`
+- `hold149`
+- `iconAction`
+- `initCategories`
+- `initDirectories`
+- `initExtra`
+- `input`
+- `interval86`
+- `intervalGear68`
+- `jobEditor`
+- `jobFields`
+- `jobLabel`
+- `jobTime82`
+- `jobs`
+- `jump97`
+- `layout`
+- `layout98`
+- `libraryLayout60`
+- `line`
+- `locate`
+- `maintenanceCard80`
+- `maintenanceHeader80`
+- `maintenanceHistory80`
+- `maintenanceReminders67`
+- `maintenanceRow80`
+- `makeDialog`
+- `mark`
+- `markRatio`
+- `mediaDialog`
+- `mediaPickButton`
+- `migratePM65`
+- `move`
+- `moveAttachments`
+- `namePhotos93`
+- `native`
+- `nextOccurrence`
+- `normalizeColors`
+- `noteInput`
+- `occurrences`
+- `openJobs`
+- `openPartManuals50`
+- `openParts`
+- `openPhotos`
+- `openSaved90`
+- `originalOccurrence`
+- `orphan41`
+- `paint`
+- `paintColors`
+- `paintStar`
+- `pair`
+- `paired`
+- `partDisplay43`
+- `partGroup86`
+- `partKey`
+- `partLine43`
+- `partQty`
+- `partSubEditor86`
+- `partSubs86`
+- `pdfRow81`
+- `pending`
+- `periodicEvents63`
+- `periodicTasks63`
+- `persist`
+- `pick`
+- `pickAttachment`
+- `pmColor65`
+- `pmDue65`
+- `pmEditor66`
+- `pmKey65`
+- `pmReminders66`
+- `policy67`
+- `positionMenu98`
+- `print`
+- `print81`
+- `priorRepair79`
+- `purgeDeleted`
+- `queueSticky158`
+- `quick97`
+- `quickButton97`
+- `ratioFmt`
+- `recordDirectory92`
+- `records`
+- `recoveryDialog`
+- `refresh`
+- `refreshMedia`
+- `refreshTarget`
+- `refreshViews`
+- `rememberDeletion`
+- `rememberPart`
+- `reminderButton`
+- `reminderRow`
+- `reminderTabs97`
+- `remove`
+- `renameMedia70`
+- `render`
+- `renderAnnual61`
+- `renderCalendar`
+- `renderDirectories`
+- `renderDue`
+- `renderFavorites`
+- `renderLayout`
+- `renderLibrary`
+- `renderOpenWork`
+- `renderPeriodic63`
+- `renderReminderPanel`
+- `renderStats`
+- `renderTc55`
+- `renderTodoReminders67`
+- `renderTodos`
+- `renderTus51`
+- `reopen79`
+- `reopenCutoff65`
+- `repairRows79`
+- `rescheduleReminder`
+- `restore`
+- `results`
+- `resume149`
+- `rollover`
+- `rolloverTodos67`
+- `roundAuto28`
+- `row`
+- `schedule`
+- `scheduleDetails`
+- `scheduleEditor`
+- `scheduledLine62`
+- `scrollNotes90`
+- `searchField80`
+- `searchPopup`
+- `searchableChoice`
+- `section`
+- `separator88`
+- `setIcon`
+- `setTimerText161`
+- `settings67`
+- `settle`
+- `setup81`
+- `setupAccent`
+- `setupAppearance`
+- `setupCalendarTasks91`
+- `setupDate72`
+- `setupSectionOrder`
+- `setupWarnings86`
+- `shades`
+- `shiftDate`
+- `show`
+- `size41`
+- `snapshot`
+- `snapshot38`
+- `solutionDialog41`
+- `sortedTypes`
+- `starButton`
+- `status81`
+- `statusRank154`
+- `step`
+- `sticky55`
+- `storage41`
+- `storePending`
+- `suggest`
+- `summarySignature71`
+- `surveyMap55`
+- `switchTab`
+- `sync`
+- `table`
+- `table81`
+- `taskGroups42`
+- `taskParts`
+- `tcCert215`
+- `tcCertSuggest23`
+- `tcColor55`
+- `tcDate55`
+- `tcDue55`
+- `tcEarliest55`
+- `tcEquipment77`
+- `tcEvents60`
+- `tcManual210`
+- `tcSort23`
+- `tcUnits55`
+- `theme`
+- `tick`
+- `todoEditor`
+- `todoList`
+- `toggleFavorite`
+- `toggleWorkPanel`
+- `totalFor`
+- `troubleshooting41`
+- `tusAgenda51`
+- `tusDue51`
+- `tusFurnaces51`
+- `tusRecord51`
+- `typeEditor`
+- `typeOf`
+- `upcoming97`
+- `update`
+- `updateDay`
+- `updateRecovery`
+- `validDays67`
+- `validate95`
+- `viewMedia`
+- `visibility`
+- `visibleDirectoryChanges68`
+- `visiblePages`
+- `visit`
+- `warning86`
+- `weekStart59`
+- `weekday43`
+- `weeklyReset59`
+- `workHistory`
+- `workOrderField126`
+- `workPhotoButton30`
+- `workPhotoKey30`
+- `workPhotoRead30`
+
+## Master UI component API (165)
+Use `masterUI()` for the shared component object. Existing action, iconAction, makeDialog, maintenanceHeader80, searchField80 and actionRow80 remain compatibility entry points and delegate to it. Header(node,...classes) applies the existing section header style; actionGroup(extra) preserves the existing row class; separator(className) preserves specialized separator styling. Existing To-Do header and controller separators migrated. New components should use these entry points rather than duplicate markup. Specialized layouts and popup normalization remain unchanged. No new icons or CSS values.
+
+
+## Master palette and typography (166)
+Use the following root tokens for new CSS. Existing theme-dependent --accent, --panel, --surface, --muted and --line remain preferred for theme-aware components. Do not merge distinct colors or change specialized layouts without visual review. Existing inline JS/SVG styles remain unchanged.
+
+- `--master-align-center`: `center`
+- `--master-align-left`: `left`
+- `--master-align-right`: `right`
+- `--master-color-backdrop`: `#0009`
+- `--master-color-black`: `#000`
+- `--master-color-blue-muted`: `#267ca8`
+- `--master-color-cyan`: `#38d5f5`
+- `--master-color-danger`: `#ef4444`
+- `--master-color-danger-bright`: `#ff4444`
+- `--master-color-danger-light`: `#ff5555`
+- `--master-color-delete`: `#ff4545`
+- `--master-color-gold`: `#e8c547`
+- `--master-color-gray`: `#666`
+- `--master-color-gray-light`: `#aaa`
+- `--master-color-gray-overlay`: `#7775`
+- `--master-color-howmet-blue`: `#009cde`
+- `--master-color-ink`: `#111`
+- `--master-color-ink-dark`: `#161616`
+- `--master-color-link-blue`: `#389bff`
+- `--master-color-panel-dark`: `#222225`
+- `--master-color-panel-slate`: `#292e33`
+- `--master-color-surface-dark`: `#101012`
+- `--master-color-white`: `#fff`
+- `--master-color-yellow`: `#ffda32`
+- `--master-color-yellow-bright`: `#ffdd00`
+- `--master-font-10`: `10px`
+- `--master-font-11`: `11px`
+- `--master-font-12`: `12px`
+- `--master-font-13`: `13px`
+- `--master-font-14`: `14px`
+- `--master-font-15`: `15px`
+- `--master-font-16`: `16px`
+- `--master-font-18`: `18px`
+- `--master-font-19`: `19px`
+- `--master-font-20`: `20px`
+- `--master-font-22`: `22px`
+- `--master-font-24`: `24px`
+- `--master-font-25`: `25px`
+- `--master-font-26`: `26px`
+- `--master-font-28`: `28px`
+- `--master-font-36`: `36px`
+- `--master-weight-bold`: `700`
+- `--master-weight-medium`: `500`
+- `--master-weight-semibold`: `600`
+
+## V167 semantic colors and layout
+Use `--accent` for adjustable accent actions and checked controls; `--master-color-howmet-blue` is a palette reference only. `--master-color-completed` is fixed green, used by `--status-completed`. Keep held and danger colors independent. Shared grid templates: `--master-grid-directory-actions`, `--master-grid-directory-single`, `--master-grid-summary`. Preserve specialized table layouts.
+
+## V168 forms and validation
+Use `masterUI().field`, `choice`, `configureField` and `valid` for shared field construction and native form validation. Existing field/choice wrappers delegate to the master. Combustion input construction uses configureField with measurement=true, preserving text keyboard and existing numeric conversion. Keep custom date picker and domain-specific validation unchanged. Do not introduce new required fields or numeric limits without approval.
+
+## V169 functional references
+`MasterFunctions` centralizes existing roundLabor, taskRank, shiftDate and formatDate implementations. Legacy wrappers remain compatible. Date shifting continues to use local day formatting. Existing minimum 15-minute automatic rounding is preserved. Storage save, attachment transactions, task transitions and scheduling policies remain unchanged; use existing save(), mediaFor(), dbOp(), pickAttachment(), due67() and status81() rather than duplicating them.
+
+## V170 final audit and future build rules
+All 22 inline scripts and service worker pass Node syntax checks; 71 stylesheet blocks pass top-level parsing; all referenced master CSS tokens have definitions. Eight isolated functional assertions passed (labor, task ranking, leap-year month shift and date formatting). Browser launch timed out; live navigation, visual, storage and PWA regression tests remain required. No application logic changed from V169.
+For future builds, reuse MasterIcons, masterUI(), MasterFunctions and semantic CSS tokens; use --accent for adjustable accent, not fixed Howmet blue. Preserve fixed status colors and specialized layouts. Document exceptions and test affected pages before deployment.
+
+## Authoritative implementation and Work Log panel policy
+Update existing master components or original implementations in place. Remove superseded code only after dependency checks; do not stack version-specific overrides. Keep this reference current. Work Log panel state (`workPanel`) initializes empty; To-Do List and Reminders open through their existing buttons. Rendering and rollover must not select a panel. Existing to-do persistence and reminder behavior are unchanged.
