@@ -553,3 +553,9 @@ Removed three unreferenced legacy function declarations: groupEditor42, typeEdit
 
 ## V2.0.207 — Responsiveness release audit
 V206 runtime logic retained; version and service worker cache identifiers updated. All 22 inline scripts and service worker passed Node syntax checks; manifest parsed and icon files present. Single declarations of MasterIcons, MasterFunctions, MasterDiagnostics and masterUI confirmed. Removed legacy identifiers remain absent. Live browser regression, performance and restoration testing remain pending. Export an external backup before deployment.
+
+
+## V2.0.208 — Navigation and popup header reset
+- Existing master popup padding is shared with the sticky title background extension, covering the exposed top gap without moving the title.
+- On a different bottom navigation tab, close open dialogs (confirm before closing dialogs with editable controls), dismiss native popovers, reset Work Log auxiliary panels, clear shared expansion sets and collapse native details before and after rendering. Existing Library path restoration remains in the navigation wrapper. Same-tab interaction is not reset. Task-card collapse preferences, timers and measurement data remain unchanged.
+- Static syntax and archive checks only; device scrolling and navigation regression testing required.
