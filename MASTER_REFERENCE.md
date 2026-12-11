@@ -513,3 +513,43 @@ The primary initialization owns pagehide and hidden visibilitychange saves, incl
 
 ## V2.0.192 — Optimization release audit
 V191 application logic retained. All 22 inline scripts and service worker passed Node syntax checks; MasterIcons declaration precedes first setIcon occurrence. Manifest parsed and shell files present. Browser smoke test timed out; device startup, navigation, save lifecycle, offline behavior and performance remain unverified. No new runtime changes beyond version/cache identifiers.
+
+## V2.0.193 — Backup retention
+Automatic backup lifecycle uses configurable 7 daily, 4 weekly, 3 monthly copies by default; newest first, non-date keys protected. Cleanup only after committed snapshot readback and structural validation. Storage groups separate daily and recovery backups. No live record or media deletion. Retention uses distinct weekly/monthly buckets among older unselected copies.
+
+## V2.0.196 — Storage calculation efficiency
+V194 and V195 were investigations only; V193 is the runtime baseline. Existing storage41 computes each backup size once per refresh and reuses it for totals and rows. Refresh-local owner maps preserve first-match semantics for part and work attachments. No persistent cache, schema, retention or deletion changes.
+
+### V197 — Backup export lifecycle
+The authoritative export38 function reads one attachment at a time and builds JSON from Blob sections rather than concurrent Base64 conversion and a monolithic JSON string. Preserve attachments38 schema, order, metadata and full image bytes. Existing download helper and restore path remain unchanged. No internal backup format changes.
+
+## V198 backup verification
+Automatic backup success date is saved only after readback validates record structure, exact serialized records, attachment count, metadata and nonzero matching blob sizes. Failed verification or status save blocks retention cleanup and allows retry. Blob bytes are not hashed; full device restoration remains to be tested.
+
+## V2.0.199 — Storage release audit
+V198 runtime logic retained; version and service worker cache updated. Source review confirms readback precedes success marker and retention cleanup, non-date recovery keys excluded, and sequential JSON export retained. All 22 inline scripts and service worker syntax checked; manifest parsed. Retention buckets may overlap calendar periods across tiers; no change to existing policy. Full restoration, browser quota behavior and device performance remain unverified. No shared attachment migration or compression enabled. Export an external backup before deployment.
+
+## V2.0.200 — Master architecture audit
+V199 runtime logic retained; version and cache identifiers updated. Source inventory confirms one declaration each of MasterDiagnostics, MasterFunctions, MasterIcons and masterUI. All 22 inline scripts and service worker passed Node syntax checks; manifest parsed and icon files present. Repeated function names require scope-aware analysis before removal; no functions removed based on name matching alone. Preserve existing initialization order, backup lifecycle and combustion logic. Live browser and performance validation remain pending.
+
+## V2.0.201 — Directory rendering
+Group entries by assigned category in one pass per refresh; evaluate search text only for nonempty queries. Temporary maps only; preserve category order, Other fallback, sorting and controls.
+
+## V2.0.202 — Calendar refresh
+Calendar grid groups TUS, TC removal, annual and periodic event colors by date once per render, preserving category order and duplicate dots. Selected-day agenda retains existing event helpers. Today is captured once per refresh. Forecast and recurrence rules unchanged. No persistent cache.
+
+### V2.0.203 — Timer refresh
+The existing 500 ms timer refresh calculates only active-date totals and active-job duration; totals are reused per filtered/unfiltered type within each tick. Existing rollover, visibility, Work Log tick and save behavior remain unchanged. No persistent cache.
+
+## V2.0.204 — Combustion rendering
+Reuse calculated burner results within each render and comparison mode; no persistent cache, formula or profile changes. Burner diagram consumes existing results.
+
+
+### V2.0.205 — Search efficiency
+Part suggestions stop scanning after six matches in original directory order. Equipment suggestions select the highest ranked match in one pass, preserving exact/suffix priority, shortest length and first-entry tie order. No persistent search index.
+
+## V2.0.206 — Dead code audit
+Removed three unreferenced legacy function declarations: groupEditor42, typeEditor and troubleshooting41. Whole-source identifier scan found no callers. Retained CSS and shared helpers pending runtime coverage; no layout, storage or formula changes. All inline scripts and service worker passed syntax checks. Live regression testing pending.
+
+## V2.0.207 — Responsiveness release audit
+V206 runtime logic retained; version and service worker cache identifiers updated. All 22 inline scripts and service worker passed Node syntax checks; manifest parsed and icon files present. Single declarations of MasterIcons, MasterFunctions, MasterDiagnostics and masterUI confirmed. Removed legacy identifiers remain absent. Live browser regression, performance and restoration testing remain pending. Export an external backup before deployment.
