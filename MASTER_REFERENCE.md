@@ -452,3 +452,21 @@ For future builds, reuse MasterIcons, masterUI(), MasterFunctions and semantic C
 
 ## Authoritative implementation and Work Log panel policy
 Update existing master components or original implementations in place. Remove superseded code only after dependency checks; do not stack version-specific overrides. Keep this reference current. Work Log panel state (`workPanel`) initializes empty; To-Do List and Reminders open through their existing buttons. Rendering and rollover must not select a panel. Existing to-do persistence and reminder behavior are unchanged.
+
+## Observer processing policy
+Icon enhancement ignores text-only mutations outside buttons and removal-only changes outside buttons; newly inserted elements and button label changes retain existing enhancement behavior. Native keyboard normalization scans only inserted element subtrees, changed input attributes and the focused control, with a full initial scan. Preserve native keyboard semantics. Backup and rollover timers remain unchanged. Other layout observers remain pending measured browser profiling. No new observers or override layers.
+
+## Media resource lifecycle
+The existing viewMedia implementation owns one object URL at a time. Remove the old viewer and revoke its URL before creating the next; revoke the current URL on close. Keep stored blobs, image fallback, compression, attachment transactions and backup formats unchanged. Storage cache redesign requires live regression testing.
+
+## Calendar and search processing
+Calendar rendering builds a Set of occurrence dates per schedule for membership checks and reuses the furnace list within each render. Search suggestions deduplicate, filter, then sort matching values before the existing 30-result limit; exact-match creation checks still use the full unique list. Keep recurrence rules, ordering, persistence and navigation unchanged. No persistent cache or override layer.
+
+## Legacy implementation cleanup
+Keep the single current renderDirectories implementation. Removed its shadowed original and unreferenced editJobNotes, reminderButton, renderTodoReminders67 and pmReminders66 functions. Preserve stored reminder migration data and active task, directory and calendar logic. Check references and scope before deleting further legacy functions; identical names in separate scopes are not duplicates.
+
+## Optimization release audit
+V176 preserves V175 runtime logic except version identifiers. Compared with V171: identical stylesheet blocks and manifest/icon assets; 22 scripts, 13 observer registrations and 3 repeating timers retained. Main HTML reduced by 3,911 bytes. All inline scripts and service worker pass Node syntax checks. Removed legacy definitions remain absent; one renderDirectories definition remains. No live browser performance or storage regression measurements completed. Validate startup, manual panels, timer rollover, media navigation, search, calendar, directory, backup and update on device before adoption.
+
+## V2.0.177 startup reliability
+Existing popup layout recognizes action rows before wrapping actions. Structural layout observers ignore text-only changes. No new observers or navigation overrides. Runtime startup and phone regression testing remain required.
