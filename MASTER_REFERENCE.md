@@ -491,3 +491,25 @@ The existing service worker owns maintenance-v2.0.<number>-beta caches. Activati
 
 ## V2.0.185 regression audit
 Release candidate: V184 application logic unchanged; version and cache identifiers updated. All 23 inline scripts and service worker pass Node syntax checks. MasterIcons declaration precedes initial setIcon call; Work Log panel defaults closed. Browser regression attempt blocked by environment administrator (local HTTP navigation); live startup, navigation, storage, offline updates and performance remain unverified. Do not treat static checks as runtime validation. Preserve V179 initialization order and permanent diagnostics.
+
+## V2.0.186 History layout
+Existing history week flex and range rules apply regardless of mounted directory location. History duration is a flexible child of the existing history action row, alongside existing reopen and photo controls; wrap on narrow screens. No storage or calculation changes.
+
+### V2.0.187 — Navigation profiling
+Existing MasterDiagnostics records the latest 50 successful synchronous top-level navigation durations in session memory, including the existing Library wrapper. Reports include navigationTimings. No timers, observers or persistent performance storage added. Timings exclude deferred rendering, browser paint and asynchronous work; not end-to-end latency. Preserve initialization order.
+
+## V2.0.188 media rendering lifecycle
+Existing viewMedia fallback callbacks must only update connected viewer elements while their dialog is open. Detached photo elements must not receive late data URLs or error replacements. No change to attachment storage or image quality.
+
+## V2.0.189 History filtering
+Use the existing historyJobs82 reference. Reject nonmatching breakdown records first; skip jobFields when no text query exists or work order already matches. No persistent search index or storage changes.
+
+## V2.0.190 storage capacity
+Existing storage41 displays browser-origin quota usage and available capacity when valid, with advisory warnings at 80% and 95%. Missing or rejected estimates must not prevent storage detail rendering. No polling, automatic deletion, storage schema or save changes. Estimates are not device free space.
+
+
+### V191 — Save lifecycle ownership
+The primary initialization owns pagehide and hidden visibilitychange saves, including rollover before save. Removed the redundant standalone startup script 19 registrations. Keep distinct visible-state handlers for backup, day updates and notifications. Do not register duplicate lifecycle saves. Browser event ordering and device behavior require live regression testing.
+
+## V2.0.192 — Optimization release audit
+V191 application logic retained. All 22 inline scripts and service worker passed Node syntax checks; MasterIcons declaration precedes first setIcon occurrence. Manifest parsed and shell files present. Browser smoke test timed out; device startup, navigation, save lifecycle, offline behavior and performance remain unverified. No new runtime changes beyond version/cache identifiers.
