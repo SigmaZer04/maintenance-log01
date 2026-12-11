@@ -470,3 +470,6 @@ V176 preserves V175 runtime logic except version identifiers. Compared with V171
 
 ## V2.0.177 startup reliability
 Existing popup layout recognizes action rows before wrapping actions. Structural layout observers ignore text-only changes. No new observers or navigation overrides. Runtime startup and phone regression testing remain required.
+
+## V2.0.179 startup and diagnostics
+MasterIcons must initialize before first setIcon call. MasterDiagnostics is the independent early error handler, bounded to 50 entries in a separate localStorage key. No polling or observers. Emergency controls intentionally independent of main UI. Settings exposes log. Error messages may contain contextual information; review before sharing.
