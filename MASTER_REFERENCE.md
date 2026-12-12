@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.258)
+# Maintenance | Log — Master reference (V2.0.259)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -758,3 +758,7 @@ No DOM, browser, storage, legacy records, or long-duration memory tests. Live pe
 
 ## V2.0.258 — Release readiness audit
 Runtime unchanged except version/cache identifiers. Release status: Beta, not Stable. Prior isolated tests and static checks do not establish end-to-end reliability. Blocking gates: disposable-storage backup round trip with byte comparison; failure injection and restart across localStorage/IndexedDB restore boundary; Android/iPhone task, timer, History, calendar, Library, attachment and offline update regression; combustion reference validation; live performance and visual Master Reference compliance. Shared attachment prototype browser execution remains unverified and production integration is disabled. Keep existing backup format and retention; no migration. Before stable designation, record actual test outcomes and resolve critical failures. Deduplication may remain deferred rather than block a stable release if existing backup reliability passes.
+
+
+## V2.0.259 — Upcoming intervals
+Settings > Upcoming Intervals provides independent 1–90 day due-date visibility ranges for TUS, SAT PROBS, TC, QUENCH, PM, DFRT and CSI. Save selects Custom intervals in Work Log Upcoming; existing global range choices remain available. Unconfigured categories default to 30 days. Overdue records remain eligible subject to category filter. Warning thresholds, recurrence, scheduled dates and calendar forecast unchanged. Uses existing save and master field/action components. Static syntax and isolated range tests only; device testing pending. Release validation environment deferred to next version.
