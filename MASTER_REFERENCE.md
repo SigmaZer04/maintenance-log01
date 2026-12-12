@@ -581,3 +581,72 @@ Existing service worker fetch handler now limits interception to its registratio
 
 ## V2.0.215 — Final optimization release audit
 V214 runtime logic retained; updated application, diagnostics and service worker cache version identifiers. All 22 inline scripts and service worker passed Node syntax validation; manifest parsed and referenced icons present. Byte comparison confirms only version strings changed in runtime files, with unchanged icons and manifest. Attempted Chromium smoke test was blocked by environment policy (ERR_BLOCKED_BY_ADMINISTRATOR); live navigation, offline startup, update, photo, backup/restore and performance regression tests remain pending. Export an external backup before deployment.
+
+## V216 — Library performance baseline
+Master Diagnostics now retains the latest 50 synchronous Library timing samples in session memory: equipment directory, parts directory, scheduled task draw and internal navigation paint. Visible means Library tab active and document not hidden; it does not imply a particular section is expanded. Clear also resets these samples. Reopen diagnostics to refresh the snapshot. No polling, new observers, persistent timing writes or rendering behavior changes. These timings exclude asynchronous work and browser paint.
+
+
+## V2.0.217 — Library rendering reuse
+Existing switchTab and renderLibrary cooperate to reuse the scheduled-task DOM on navigation only when date, schedule/type contents, data owner and individual schedule identities match, the cached body remains connected, and search and past-month filter are inactive. Explicit edits still rebuild normally. Other Library sections retain conservative revision invalidation. No persistent cache or new timers. Diagnostics records reuse as a skipped render (0 ms, not measured page latency). Device regression pending.
+
+## V2.0.218 — Scheduled month lazy rendering
+Existing renderLibrary month dropdown toggle populates task cards only on first expansion, or immediately for initially open/search-result months. Cards remain mounted until normal redraw; existing V217 cache, edit/delete handlers and navigation collapse retained. Expansion timings use existing Master Diagnostics. No new timers, observers or persistent storage. Static validation only; device testing pending.
+
+
+## V2.0.219 — Equipment directory lazy category rendering
+The existing renderDirectories/show implementation creates equipment category headers immediately and populates rows and category actions once on expansion. Open categories and search results populate immediately; closed categories defer sorting and attachment button lookups. Subsequent expansions reuse rows until the normal directory rebuild. Parts behavior is unchanged. Expansion timing uses MasterDiagnostics.library; no new timers or storage. Directory PDF export remains data-backed. Static validation only; device timing and regression testing pending.
+
+## V2.0.220 — Parts brand lazy rendering
+Extend existing renderDirectories category population to Parts brands. Closed brands defer subcategory and part rows, linked equipment and attachment controls until first expansion. Initially open brands and search results populate immediately. Reuse mounted rows until normal redraw. Record Parts brand expansion using existing Master Diagnostics. No new timers, observers or storage. Static validation only; device testing pending.
+
+
+## V2.0.221 — Library search efficiency
+Existing scheduled-task draw normalizes the query and current month once, filters before stable date sorting, skips search-text construction for empty search, and resolves task type once per candidate. Existing scheduled-task and equipment/parts input handlers skip redraws when the normalized query is unchanged; explicit edits and clears still redraw. No debounce, new timers, persistent indexes or storage changes. Static checks only; device timing pending.
+
+## V2.0.222 — TC certificate history loading
+Existing renderTc55 defers TC/SAT history row construction until the history dropdown opens, retaining populated rows until normal redraw. Initially open histories populate immediately. TC sort keys are computed once per filtered equipment record rather than repeatedly in the comparator. Current serial/certificate fields and due dates remain eager; combustion calculations and storage are unchanged. No timers or persistent indexes added. Static validation only; device testing pending.
+
+## V2.0.223 — Library memory lifecycle
+Existing master navigation releases generated scheduled-month cards, equipment category rows, Parts brand contents and TC/SAT history rows when leaving Library after dialog protection and dropdown reset. Headers, source records and lazy population closures remain; subsequent expansion regenerates content. Within-page repeated expansions retain existing content. Existing Master Diagnostics records release duration. No new timers, observers or storage changes. Static validation only; device memory and runtime testing pending.
+
+
+## V2.0.224 — Large database algorithm benchmark
+No runtime changes beyond version/cache. Extracted existing directory grouping loop and partKey from V223; tested synthetic Parts records across 50 brands in Node, 12 iterations per query, first two excluded, upper median milliseconds. Counts checked against independent filter. Results (records, query, matches, ms):
+```
+1000 "" 1000 0.79
+1000 "pn123" 1 0.68
+1000 "no-match" 0 0.50
+10000 "" 10000 1.94
+10000 "pn123" 11 4.24
+10000 "no-match" 0 4.27
+50000 "" 50000 12.60
+50000 "pn123" 111 27.54
+50000 "no-match" 0 28.21
+```
+This is not DOM, device, storage or end-to-end timing. Chromium headless startup timed out; live testing remains pending. No production records modified.
+
+
+## V2.0.225 — Final Library performance static audit
+Retain V224 runtime behavior; update application and cache versions only. Inspected scheduled-task reuse, lazy equipment/Parts and certificate history rendering, and navigation release hooks. All 22 inline scripts and service worker passed Node syntax validation; manifest icons present. Runtime files match V224 except version identifiers; icons and manifest unchanged. Controller directory still eagerly constructs parameter rows, a candidate for future optimization. No end-to-end device timings or runtime regression results established; validate navigation, search, edit refresh, lazy expansion after exit, and backup/restore on device before further optimization.
+
+
+## V2.0.226 — Controller parameter lazy rendering
+Existing controller draw builds setup headers immediately and parameter rows on first expansion, including existing history highlighting. Reuses populated rows until redraw or Library exit through the existing releaseLibraryContent hook. Records expansion timing in Master Diagnostics. Edit dialogs, verification, TUS requirements, PDF export and saved data unchanged. Static validation only; device timing and runtime regression pending.
+
+
+## V2.0.227 — Combustion initial interface lazy rendering
+Existing Library navigation paint invokes the selected furnace calculator population hook before processing nested details. Eight calculator interfaces no longer draw at startup; first furnace entry draws and records timing in Master Diagnostics. Existing draft initialization, formulas, saved records and subsequent calculator navigation are unchanged. Mounted calculator content is retained to preserve unsaved inputs and selected views. No new timers or observers. Static validation only; device timing and runtime testing pending.
+
+
+## V2.0.228 — Deferred warning-setting directory refresh
+Warning settings save invalidates the existing Library stamp and clears generated TUS, TC, DFRT, CSI and periodic directory bodies instead of rendering them in Settings. Existing Library entry and directory toggle handlers rebuild on demand. Reminder refresh remains immediate. No data schema or timer changes.
+
+
+## V2.0.229 — Library navigation efficiency
+- Existing navigation eligibility resolves the direct Library section through parent traversal instead of repeatedly querying all sections. Mounted stage content remains handled by the existing eligibleIn routing policy.
+- Restore clears Parts search only when nonempty, avoiding redundant input events. Existing navigation reset, drafts, and data schema retained.
+- Static syntax and package validation only; device timings and regression testing pending.
+
+
+## V2.0.230 — Final Library performance static audit
+Preserve V229 runtime behavior; update application and service worker version identifiers only. All inline JavaScript blocks and service worker passed Node syntax validation; manifest icon files present. No new timers, observers, storage changes or rendering logic. Device validation remains pending: Library entry and exit, lazy expansion and regeneration, search and edits, controller and combustion drafts, offline startup and backup restoration. No measured device speed improvement claimed.
