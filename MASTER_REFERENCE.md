@@ -682,3 +682,39 @@ Existing compressPhoto cleanup now covers decode, canvas setup, drawing and enco
 
 ### V2.0.238 — Final performance static audit
 Preserve V237 runtime logic; update application and service worker version identifiers only. All inline scripts and service worker pass Node syntax checks; manifest icon dimensions and archive integrity verified. No new runtime logic, storage changes, timers or observers. Device regression and performance measurements remain pending, including timer rollover, Summary and History totals, Calendar reminders, autosave, startup, Library navigation, photo workflows and offline updates.
+
+
+### V2.0.239 — Master Diagnostics
+Existing MasterDiagnostics now summarizes bounded navigation samples and visible Library samples by area, with count, average, slowest and latest synchronous milliseconds. Refresh before Copy/Export. Separate Clear errors and Clear timings controls; retain startup timings until reload. No new listeners, timers, observers, persistent fields or measurement hooks. Timings are not paint latency. Static validation and isolated aggregation test; device testing pending.
+
+### V2.0.240 Beta — Navigation frame estimates
+Master Diagnostics retains separate synchronous navigation and double requestAnimationFrame estimates, bounded to 50 samples each. Only changed-page navigation schedules frame measurement. Superseded navigation, hidden document and Clear timings invalidate pending samples. Frame estimates include browser scheduling delay and are not verified paint or touch latency. Copy/export include frame summary and raw samples. No recurring timer or persistent performance storage.
+
+
+### V2.0.241 Beta — Touch responsiveness
+Page Layout and section reorder pointer handlers update only the previous and new drag highlight when the target changes, instead of scanning all rows on every pointer move. Section drag resets its temporary highlight on pointer down. Existing reorder, cancellation, scrolling and persistence behavior retained. Static validation only; device touch testing pending.
+
+### V2.0.242 Beta — Large database scalability
+When reconstructing a missing Parts directory from historical jobs, use a temporary normalized part-key Map. Preserve first-record selection, insertion order, category assignment and equipment association logic. Normal part entry reuses the located record rather than scanning again. No persistent index or schema change. Static syntax and package checks only; live migration and performance not verified.
+
+### V2.0.243 Beta — Storage efficiency
+Storage Management computes totals as before, but constructs attachment and backup action rows only when their category is open. Previously open categories populate immediately on refresh. Rows are retained until the next storage refresh; no persistent cache, schema, deletion or backup format changes. Static syntax and package validation only; live device testing pending.
+
+### V2.0.244 — Restore reliability
+Before replacing records, read back the recovery snapshot and compare record JSON, attachment count, metadata and blob sizes. Abort the media transaction if the staged attachment count differs from the imported count, before writing localStorage. Single-record database reads use readonly transactions. Backup schema unchanged. Byte-level hashes and live cross-storage crash recovery are not verified.
+
+
+## V2.0.245 — Attachment deduplication design checkpoint
+Reviewed IndexedDB v1 media/backups stores, automatic backup readback, retention and JSON export. Backups embed complete media blobs. No runtime deduplication or schema migration in this release. Future design: content-addressed SHA-256 blob store, atomic snapshot/reference writes, hydration for legacy export/restore, retain recovery snapshots, garbage collect only unreferenced blobs after verified commit. Require migration, quota failure, interrupted transaction, retention and legacy restore tests before enabling. Browser physical blob sharing is unknown; logical duplicate bytes are not measured disk savings.
+
+
+### V2.0.246 Beta — Error recovery
+- Existing save failure handler reports operation and exception name through Master Diagnostics, retaining the backup warning and false return. No record contents included.
+- Restore baseline initialization catches storage write failures, restores in-memory baseline and tracking flags, and reports failure without interrupting subsequent startup statements.
+- No storage schema, backup format, timer or observer changes. Static syntax and package validation only; device and failure-injection tests pending.
+
+### V2.0.247 Beta — Browser compatibility
+All 14 UUID creation sites use the shared maintenanceUUID function. Prefer native crypto.randomUUID; fall back to cryptographically secure getRandomValues with RFC 4122 version 4 and variant bits. No insecure random fallback, storage migration, or UI changes. Static checks and isolated UUID tests only; live Android/iPhone validation pending.
+
+### V2.0.248 Beta — Final static stability checkpoint
+Version and cache identifiers updated only; runtime logic unchanged from V247. All inline scripts and service worker syntax checked, manifest icon dimensions and precache paths verified. Attachment deduplication remains design-only. Live device, backup restoration, failure injection and performance regression tests remain pending.
