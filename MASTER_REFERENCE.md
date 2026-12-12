@@ -559,3 +559,25 @@ V206 runtime logic retained; version and service worker cache identifiers update
 - Existing master popup padding is shared with the sticky title background extension, covering the exposed top gap without moving the title.
 - On a different bottom navigation tab, close open dialogs (confirm before closing dialogs with editable controls), dismiss native popovers, reset Work Log auxiliary panels, clear shared expansion sets and collapse native details before and after rendering. Existing Library path restoration remains in the navigation wrapper. Same-tab interaction is not reset. Task-card collapse preferences, timers and measurement data remain unchanged.
 - Static syntax and archive checks only; device scrolling and navigation regression testing required.
+
+## V2.0.209 — Background lifecycle
+Existing automatic backup and weekly reset polling skip hidden documents; existing visibilitychange handlers immediately check on return. Startup checks, in-flight operations, save semantics and retention remain unchanged. Background execution is not guaranteed by mobile browsers.
+
+## V2.0.210 — Photo memory lifecycle
+Existing compressPhoto releases the temporary canvas backing buffer and decoded image source after encoding completes or fails. Original quality bypass, compression settings, validation decode and storage remain unchanged. Static checks only; device memory and photo save testing pending.
+
+## V2.0.211 — Navigation scroll lifecycle
+Removed the superseded per-tab scroll restoration wrapper and its map. Base navigation scrolls after rendering; the existing global reset also scrolls after collapsing details on changed tabs. Library internal path scroll restoration remains unchanged. No new timers or observers. Static validation only; device testing pending.
+
+## V2.0.212 — Shared UI consolidation
+Removed the duplicate Parts popup button factory; existing action delegates to Master UI button with identical type, click and icon behavior. Standard action rows in Parts, history tools and duration editing use Master UI actionGroup. Specialized dialog lifecycle and layout rows retained. No data schema or styling changes. Static validation only; live device testing pending.
+
+## V2.0.213 — CSS redundancy audit
+Removed seven earlier identical document-head CSS rules, retaining their final occurrences for disabled buttons, hidden elements, popup backdrop, breakdown status, icon sizing, keyboard spacing and history management padding. Retained equipment/task color cascade and separate print-report CSS. No JavaScript logic or data schema changes. Static checks only; live visual regression pending.
+
+## V2.0.214 — Offline and update reliability
+Existing service worker fetch handler now limits interception to its registration scope, rather than the entire origin. Offline navigation falls back to the cached root if index.html is unavailable. Existing atomic precache, waiting-worker activation, scoped cache cleanup and update UI retained. No storage schema changes. Static checks only; offline and update lifecycle device testing pending.
+
+
+## V2.0.215 — Final optimization release audit
+V214 runtime logic retained; updated application, diagnostics and service worker cache version identifiers. All 22 inline scripts and service worker passed Node syntax validation; manifest parsed and referenced icons present. Byte comparison confirms only version strings changed in runtime files, with unchanged icons and manifest. Attempted Chromium smoke test was blocked by environment policy (ERR_BLOCKED_BY_ADMINISTRATOR); live navigation, offline startup, update, photo, backup/restore and performance regression tests remain pending. Export an external backup before deployment.
