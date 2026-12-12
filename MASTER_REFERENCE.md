@@ -650,3 +650,35 @@ Warning settings save invalidates the existing Library stamp and clears generate
 
 ## V2.0.230 — Final Library performance static audit
 Preserve V229 runtime behavior; update application and service worker version identifiers only. All inline JavaScript blocks and service worker passed Node syntax validation; manifest icon files present. No new timers, observers, storage changes or rendering logic. Device validation remains pending: Library entry and exit, lazy expansion and regeneration, search and edits, controller and combustion drafts, offline startup and backup restoration. No measured device speed improvement claimed.
+
+
+## V2.0.231 — Work Log timer rendering
+Initialize task duration text during existing render, including when no timer runs. Existing tick updates only the active task on the selected date, retaining rollover and render on settlement. No changes to elapsed time, rounding, persistence, interval cadence or data schema. Static validation and isolated timer tests; device regression pending.
+
+
+## V2.0.232 — Summary rendering efficiency
+Reuse the filtered directory changes list in the existing shared details and directoryChangesView92 functions, avoiding a second filter pass. Resolve the Summary date once per refresh for consistent rendering and button state. Existing history callers retain default behavior. No changes to timers, storage, layout or calculations. Static validation only; device performance pending.
+
+
+### V2.0.233 — Calendar rendering
+Monthly reminder dots use a temporary date-to-color map in renderCalendar, preserving schedule order and duplicate colors. Agenda membership and recurrence generation are unchanged. PM agenda due date is calculated once per row. No persistent cache or new timers. Static syntax and isolated lookup equivalence validation only; device testing pending.
+
+
+### V2.0.234 — History rendering
+The existing shared details function filters History jobs once and reuses the same array for labor totals and task rows. historyTotal82 accepts an optional already-filtered array; other callers retain default filtering. No persistent cache, data schema, timer or layout changes. Static validation only; device testing pending.
+
+
+### V2.0.235 — Automatic saving efficiency
+Existing autoSummary71 only computes a summary signature when the stored suppression value is a string. JSON signatures are always strings; absent or non-string values cannot match. Existing snapshot generation, storage comparison, writes, failure handling and directory tracking remain unchanged. No new cache or timers. Static and isolated condition equivalence validation; device testing pending.
+
+
+### V2.0.236 — Startup directory reconciliation
+Existing initDirectories builds a temporary first-match part-key map after migrations and normalization, replacing repeated linear part lookups during historical equipment association reconciliation. Duplicate keys retain first-match behavior. Existing migrations, saving, association order and data schema unchanged. Static validation and isolated lookup equivalence tests; device timing pending.
+
+
+### V2.0.237 — Attachment memory cleanup
+Existing compressPhoto cleanup now covers decode, canvas setup, drawing and encoding failures; temporary canvas dimensions reset and image source removed before URL revocation. Existing storePending validation and namePhotos93 preview closure explicitly clear image sources. No changes to quality, attachment storage, data schema or timers. Static validation; device memory and photo workflow testing pending.
+
+
+### V2.0.238 — Final performance static audit
+Preserve V237 runtime logic; update application and service worker version identifiers only. All inline scripts and service worker pass Node syntax checks; manifest icon dimensions and archive integrity verified. No new runtime logic, storage changes, timers or observers. Device regression and performance measurements remain pending, including timer rollover, Summary and History totals, Calendar reminders, autosave, startup, Library navigation, photo workflows and offline updates.
