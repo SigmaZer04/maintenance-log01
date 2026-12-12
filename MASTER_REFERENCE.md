@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.259)
+# Maintenance | Log — Master reference (V2.0.260)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -762,3 +762,6 @@ Runtime unchanged except version/cache identifiers. Release status: Beta, not St
 
 ## V2.0.259 — Upcoming intervals
 Settings > Upcoming Intervals provides independent 1–90 day due-date visibility ranges for TUS, SAT PROBS, TC, QUENCH, PM, DFRT and CSI. Save selects Custom intervals in Work Log Upcoming; existing global range choices remain available. Unconfigured categories default to 30 days. Overdue records remain eligible subject to category filter. Warning thresholds, recurrence, scheduled dates and calendar forecast unchanged. Uses existing save and master field/action components. Static syntax and isolated range tests only; device testing pending. Release validation environment deferred to next version.
+
+## V260 — Individual PM Upcoming advance
+Reuse PM category `lead` (no migration), relabel Upcoming Advance (Days). PM visibility is based on due date and its own lead regardless of global range; overdue remains visible. Zero means due day. Missing or invalid lead defaults to one day. Remove PM from general Upcoming settings; other categories retain existing range behavior. Recurrence, scheduled dates and calendar unchanged. Existing saved general PM interval is ignored.
