@@ -1,7 +1,7 @@
-# Maintenance | Log — Master reference (V2.0.165)
+# Maintenance | Log — Master reference (V2.0.258)
 
 ## Development contract
-Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox blue, trash red, separators white. Preserve stored data and calculation semantics.
+Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
 
 ## Existing shared entry points
 - Icons: MasterIcons, setIcon, actionIcon, iconAction.
@@ -718,3 +718,43 @@ All 14 UUID creation sites use the shared maintenanceUUID function. Prefer nativ
 
 ### V2.0.248 Beta — Final static stability checkpoint
 Version and cache identifiers updated only; runtime logic unchanged from V247. All inline scripts and service worker syntax checked, manifest icon dimensions and precache paths verified. Attachment deduplication remains design-only. Live device, backup restoration, failure injection and performance regression tests remain pending.
+
+
+### V2.0.249 Beta — Regression audit checkpoint
+Baseline: uploaded V248. Runtime unchanged except version/cache identifiers. All 22 inline scripts and service worker passed Node syntax checks. Initial HTML before first script: 125 IDs, no duplicates. 17 isolated assertions passed for shared labor rounding (5), task ranking (3), date shifting (4), and part quantity normalization (5). These are not end-to-end tests.
+Pending release gates: Work Log start/pause/hold/resume/rollover; Summary save and History edit/reopen totals; Library navigation and search; recurring PM calendar and agenda; combustion calculation reference cases and controller records; photo/document add/view/delete; database integrity; backup export and restoration in disposable test storage, quota and interruption failure tests; Android/iPhone offline updates and performance diagnostics. Attachment deduplication remains design-only. No stable designation until critical gates pass. Next V250 Master Reference compliance audit.
+
+
+### V2.0.250 Beta — Master Reference compliance checkpoint
+Corrected outdated document title and checkbox contract to match the existing adjustable accent standard. Removed one redundant root --checked-fill declaration; the earlier identical root declaration remains authoritative. Source inventory: 71 style blocks, repeated named functions require scope-aware analysis before removal. No broad cascade consolidation or functional changes attempted. Static syntax and package validation only; full visual compliance and device regression remain pending. Next V251 database integrity checker (read-only first).
+
+
+## V2.0.251 — Read-only database integrity inspection
+Settings > Diagnostics > Check database integrity. Inspect in-memory day/task records and fresh read-only media records. Report missing/repeated IDs, invalid durations, unmatched active timer, missing association metadata and missing/empty blobs. No repair, writes or deletion. Findings are advisory; repeated task IDs may require review. Display first 100 findings. Does not validate attachment ownership, binary hashes, saved-day snapshots or backup contents. Device testing pending.
+
+## V2.0.252 — Backup integrity inspection
+Settings → Diagnostics → Check backup integrity reads the backups store and reuses validate95 for record structure, checking binary attachment presence, identifiers and metadata. No writes, restoration, hashing or migration. First 100 backup results displayed, first five findings per backup; all backups counted. Live restoration and device tests remain required.
+
+## V2.0.253 — Restoration risk review and test gate
+Runtime unchanged except version identifiers. Restore writes localStorage inside an IndexedDB media transaction; these stores are not atomic together. A crash between the localStorage write and transaction completion may leave inconsistent records and attachments. Recovery snapshot readback precedes mutation; catch attempts rollback of localStorage, but rollback itself can fail. Do not claim crash safety.
+Required tests in disposable origin/storage only: valid legacy and current backup round trip; malformed records and duplicate attachment IDs rejected; empty attachment rejected; recovery snapshot write/readback failure leaves original data intact; quota failure during localStorage write aborts media transaction; media transaction abort after record write restores original records; simulated termination between stores and restart; compare original/restored records and attachment bytes; verify recovery snapshot remains accessible. Never run destructive tests on production records. All live and fault-injection tests pending. Shared attachment storage remains gated on recovery validation.
+
+## V2.0.254 — Isolated attachment deduplication prototype
+Node-only in-memory prototype tested with synthetic bytes: SHA-256 content keys, independent attachment IDs and backup references, changed content, duplicate backup rejection, reference-aware deletion, missing/corrupt content rejection and byte-for-byte restoration. Ten assertions passed. Prototype is not integrated into the application; no migration or runtime change except version identifiers. No IndexedDB atomicity, quota, crash, concurrency or device testing performed. Recovery validation remains a gate before shared storage integration.
+
+## V2.0.255 — Isolated persistent attachment prototype
+Standalone HTML test uses a uniquely named IndexedDB database, atomic pool/backup transactions, SHA-256 verification, reference-aware deletion, duplicate and explicit abort rollback tests, close/reopen test and cleanup. Chromium execution timed out; no browser assertions verified. Not integrated; production storage unchanged. Recovery gate remains open.
+
+## V2.0.256 — Retention validation checkpoint
+Six isolated assertions against production retentionPlan193: expected count, recovery/non-date exclusion, newest daily protection, short history, order independence and generous limits. Existing retention policy and runtime unchanged except version identifiers. Chromium retry of V255 timed out; persistent reference protection and rollback remain unverified. No shared storage integration or migration.
+
+## V2.0.257 — Synthetic History search benchmark
+Production runtime unchanged except version identifiers. Extracted jobFields and historyJobs82 directly from source; synthetic modern task records, 20 per day, 10% matching, 25 runs per size with count assertions. Node elapsed milliseconds (median, empirical 95th percentile):
+1000 0.198 1.220
+10000 0.692 1.284
+50000 3.180 4.950
+No DOM, browser, storage, legacy records, or long-duration memory tests. Live performance and restoration gates remain open.
+
+
+## V2.0.258 — Release readiness audit
+Runtime unchanged except version/cache identifiers. Release status: Beta, not Stable. Prior isolated tests and static checks do not establish end-to-end reliability. Blocking gates: disposable-storage backup round trip with byte comparison; failure injection and restart across localStorage/IndexedDB restore boundary; Android/iPhone task, timer, History, calendar, Library, attachment and offline update regression; combustion reference validation; live performance and visual Master Reference compliance. Shared attachment prototype browser execution remains unverified and production integration is disabled. Keep existing backup format and retention; no migration. Before stable designation, record actual test outcomes and resolve critical failures. Deduplication may remain deferred rather than block a stable release if existing backup reliability passes.
