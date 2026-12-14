@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.260)
+# Maintenance | Log — Master reference (V2.0.261)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -765,3 +765,6 @@ Settings > Upcoming Intervals provides independent 1–90 day due-date visibilit
 
 ## V260 — Individual PM Upcoming advance
 Reuse PM category `lead` (no migration), relabel Upcoming Advance (Days). PM visibility is based on due date and its own lead regardless of global range; overdue remains visible. Zero means due day. Missing or invalid lead defaults to one day. Remove PM from general Upcoming settings; other categories retain existing range behavior. Recurrence, scheduled dates and calendar unchanged. Existing saved general PM interval is ignored.
+
+## V2.0.261 — Summary and Calendar
+Summary unfinished task display, total and Summary PDF use MasterFunctions.roundLabor on positive elapsed time; zero, completed and held durations remain unchanged. Live Summary timer refresh uses the same calculation. Raw records and History remain unchanged. Calendar entry resets calDate to local today (including month); browsing within Calendar remains unchanged. No migration.
