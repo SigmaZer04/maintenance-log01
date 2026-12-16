@@ -773,3 +773,9 @@ Summary unfinished task display, total and Summary PDF use MasterFunctions.round
 - Existing complete41 and Solution dialog serve all task types and prior unfinished/held rows. Confirm via blue accent check; cancel leaves task unchanged. Preserve original day and existing held rounded labor; no new task or timer. Solution shown in Summary/History irrespective of breakdown.
 - Shared tusSelector262 used by Directory and quick completion. No type label in quick popup; P/I beside furnace name. Previous completion retains its previous mode in history; current record saves chosen mode and date. Cancel does not change mode.
 - Live device verification pending.
+
+## V2.0.263 Beta — Static pressure combustion 17/31
+Shared static calculator in combustion startup script; independent combustion17 and combustion31 records in existing data/save lifecycle. Lazy directory entry; manual pressure pairs, Testo CSV with explicit selectable pressure channels (see V2.0.264), min/avg/max, index, history and comparison. Port C and flow/target calculations excluded. No verified reference seeded; reference selection and deviation highlighting deferred. Existing combustion models unchanged. Device and backup regression pending.
+
+## V2.0.264 Beta — Testo channel assignment
+Replaces fixed 293/936 parser in shared 17/31 calculator. Detects all inches-WC channels, requires distinct explicit air/gas selection, ignores unused channels, remembers named channel selections locally; generic channels never preselected. Saves channel labels and filename with existing stats. Burner selected by its import control. No history migration. Device testing pending.
