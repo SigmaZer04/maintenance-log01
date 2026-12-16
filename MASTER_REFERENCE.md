@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.265)
+# Maintenance | Log — Master reference (V2.0.266)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -782,3 +782,12 @@ Replaces fixed 293/936 parser in shared 17/31 calculator. Detects all inches-WC 
 
 ## V2.0.265 — Testo import and static calculator layout
 Uploaded baseline already identifies itself as V264; increment to V265. Shared Testo parser; 15/32 import with explicit channel assignments, optional DA/direct differential, synchronized manual sample or preliminary 95% of 90th percentile UA and gas differential filter. Review required. Calculated differential stored in existing ad field when direct measurement absent; provenance in burner.testo. Static 17/31 use existing condition grid and pressure panels; existing static index and CSV behavior retained. Browser/device validation outstanding.
+
+## V2.0.266 — Combustion measurement layout and Testo import
+- Shared Testo label formatter displays meter identifiers, ΔP for generic channels; duplicate identifiers retain a column disambiguator. Existing channel identity and explicit assignment validation remain intact.
+- Compact meter rows; import buttons precede pressure panels for existing CSV-enabled calculators (15, 32, 17, 31). Other calculators retain existing import availability.
+- Burner pressure inputs render two decimals; underlying imported averages and original CSV remain unchanged.
+- Shared low-fire candidate detector uses separated gas percentiles and contiguous stable positive gas/air samples, excluding run edges. Candidate averages are shown before confirmation; missing candidates do not overwrite existing low readings. Requires field CSV validation; pressure alone does not establish actual firing state. Existing high-fire selection and static full-record averages are unchanged.
+- Static calculators 17/31 use icon navigation, standardized conditions, optional low UA/UG fields, history and comparison support. Static index remains diagnostic only.
+- Clear action at far right clears draft burner measurements and import metadata after confirmation, preserving saved checks, operating conditions and profile.
+- New checks offer As found / As left only; historical TUS baseline records are preserved.
