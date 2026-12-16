@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.262)
+# Maintenance | Log — Master reference (V2.0.265)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -779,3 +779,6 @@ Shared static calculator in combustion startup script; independent combustion17 
 
 ## V2.0.264 Beta — Testo channel assignment
 Replaces fixed 293/936 parser in shared 17/31 calculator. Detects all inches-WC channels, requires distinct explicit air/gas selection, ignores unused channels, remembers named channel selections locally; generic channels never preselected. Saves channel labels and filename with existing stats. Burner selected by its import control. No history migration. Device testing pending.
+
+## V2.0.265 — Testo import and static calculator layout
+Uploaded baseline already identifies itself as V264; increment to V265. Shared Testo parser; 15/32 import with explicit channel assignments, optional DA/direct differential, synchronized manual sample or preliminary 95% of 90th percentile UA and gas differential filter. Review required. Calculated differential stored in existing ad field when direct measurement absent; provenance in burner.testo. Static 17/31 use existing condition grid and pressure panels; existing static index and CSV behavior retained. Browser/device validation outstanding.
