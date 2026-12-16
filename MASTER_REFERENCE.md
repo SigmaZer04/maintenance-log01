@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.261)
+# Maintenance | Log — Master reference (V2.0.262)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -768,3 +768,8 @@ Reuse PM category `lead` (no migration), relabel Upcoming Advance (Days). PM vis
 
 ## V2.0.261 — Summary and Calendar
 Summary unfinished task display, total and Summary PDF use MasterFunctions.roundLabor on positive elapsed time; zero, completed and held durations remain unchanged. Live Summary timer refresh uses the same calculation. Raw records and History remain unchanged. Calendar entry resets calDate to local today (including month); browsing within Calendar remains unchanged. No migration.
+
+## V2.0.262 — Completion controls
+- Existing complete41 and Solution dialog serve all task types and prior unfinished/held rows. Confirm via blue accent check; cancel leaves task unchanged. Preserve original day and existing held rounded labor; no new task or timer. Solution shown in Summary/History irrespective of breakdown.
+- Shared tusSelector262 used by Directory and quick completion. No type label in quick popup; P/I beside furnace name. Previous completion retains its previous mode in history; current record saves chosen mode and date. Cancel does not change mode.
+- Live device verification pending.
