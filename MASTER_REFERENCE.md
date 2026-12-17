@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.266)
+# Maintenance | Log — Master reference (V2.0.267)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -791,3 +791,6 @@ Uploaded baseline already identifies itself as V264; increment to V265. Shared T
 - Static calculators 17/31 use icon navigation, standardized conditions, optional low UA/UG fields, history and comparison support. Static index remains diagnostic only.
 - Clear action at far right clears draft burner measurements and import metadata after confirmation, preserving saved checks, operating conditions and profile.
 - New checks offer As found / As left only; historical TUS baseline records are preserved.
+
+## V2.0.267 — Family 1 Tempest continuous firing
+One shared implementation for 13/16/22/26/28, independent combustion<number> records/profile using existing save lifecycle. Three rear burners, 100% ratio UA, 0% UA/UG, 100% excess and ratio gas differential. Reference ratios 14:1 and 11:1 editable; no automatic gas flow, heat or adjustment targets. UA airflow is provisional piecewise interpolation of supplied 4442-6 stoichiometric table, no extrapolation. Pressure bars and reference airflow bars, history, table comparison, print and clear. CSV channels dynamically sourced from headers using existing parser/labels; single channel allowed only for new importer; explicit firing point and sample interval, preview min/max/mean, no pulse detection, remember named channels only, optional unassigned channels leave existing values untouched. Raw precision retained, pressure fields display two decimals. Existing firing calculator pressure display also formatted to two decimals. Historical records not seeded. Browser/device and real CSV validation pending; no graph-based sample selection in this beta.
