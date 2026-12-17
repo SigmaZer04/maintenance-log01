@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.267)
+# Maintenance | Log — Master reference (V2.0.269)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -797,3 +797,6 @@ One shared implementation for 13/16/22/26/28, independent combustion<number> rec
 
 ## V2.0.268 — Calculator field isolation
 Rename block-scoped static calculator field helper and all its calls to staticCombField to prevent sloppy-script Annex B leakage overwriting the global dialog field helper (different argument order). Tempest helper renamed tempestField for explicit isolation. Existing data, calculations and import behavior unchanged. Historical diagnostics retained. Syntax and scope regression checks performed; live device verification pending.
+
+## V2.0.269 — Tempest theoretical target and shared graph renderer
+Replace the Tempest-specific graph renderer with the shared combustionPressureBars renderer extracted from the existing firing calculator. Both use existing c111bar styling, accent fill and reference formatting; measured-only Tempest bars use a labeled display scale, not a target. Shared Tempest calculator adds a fifth target tab using existing c134 layout, independent unsaved UA inputs, import from draft and clear. Piecewise standard 4442-6 airflow interpolation, no extrapolation; theoretical gas differential = 4.8 × (airflow / ratio / 1500)^2, explicitly unvalidated and not adjustment guidance. Existing records, profile and CSV importer unchanged. Syntax checks only; live device and combustion validation pending.
