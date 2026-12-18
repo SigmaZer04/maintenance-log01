@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.270)
+# Maintenance | Log — Master reference (V2.0.271)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -820,3 +820,12 @@ F310 Testo CSV uses the shared firing importer with explicit channel selection, 
 Seed the two supplied historical spreadsheet records only when `combustion310` is absent: 2025-11-17 Default settings and 2026-07-08 As found. HFA/LFA mapped provisionally to high/low UA; HFG treated as gas differential. 2025 ratio HFG blank; temperature, output, DA, direct air ΔP and UG not recorded. Preserve historical LFG pressures in notes because the pressure port is not documented. No invented values. The source image is the user-provided dated spreadsheet photograph.
 
 Validation: 22 inline scripts and service worker passed Node syntax checks; manifest parsed. Isolated shared-calculator execution with simulated DOM passed six-burner initialization, reference values, history seeds, all three target methods at reference pressure, invalid/blank input, import/clear, editable profile ratio, compare, save, F306 profile isolation, and simulated Testo auto-average/manual point with optional DA and independent direct ΔP. Full live browser validation could not run because the configured Chromium binary was unavailable. Mobile rendering, real CSV, end-to-end backup restore and field combustion validation remain pending. Release remains Beta.
+
+
+## V2.0.271 Beta — DFRT early completion clears scheduled date
+
+Both the DFRT directory's LAST COMPLETED date editor and the Work Log Upcoming completion shortcut use the existing annual-record schema and a single `completeDfrt61` function for a new completion. It records the date and completed furnace in the existing history, advances the family rotation once, saves the last completion and clears the scheduled date and corresponding DFRT reminder state irrespective of whether the test was completed before, on or after the appointment. The due date continues to derive from the last completion and the existing family-specific maintenance policy. Calendar agenda and reminder views read the same scheduled field, so no independent scheduled event is created or deleted. Manually created calendar events remain untouched. Other maintenance types and existing date-correction/validation rules remain unchanged.
+
+No migration of existing records: previously retained scheduled dates cannot be reliably distinguished from intentional next-cycle schedules. To clear an already retained date, open the DFRT family's SCHEDULED DATE editor and select Clear date. Do not alter LAST COMPLETED or advance rotation again. A subsequent appointment can be set normally.
+
+Validation: 22 inline scripts and service worker passed Node syntax checks; manifest parsed; 25 isolated production-function tests with simulated DOM covered both completion entry points, all five families, early/on-time/late/unscheduled completion, history, rotation wrap, annual due date, calendar event removal, related reminder cleanup, unrelated reminder retention, and rejection of duplicate completion via Upcoming. No full-device or live browser regression test performed. Existing storage keys, backup schema, calculators and UI assets unchanged. Release remains Beta.
