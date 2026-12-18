@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.269)
+# Maintenance | Log — Master reference (V2.0.270)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -800,3 +800,23 @@ Rename block-scoped static calculator field helper and all its calls to staticCo
 
 ## V2.0.269 — Tempest theoretical target and shared graph renderer
 Replace the Tempest-specific graph renderer with the shared combustionPressureBars renderer extracted from the existing firing calculator. Both use existing c111bar styling, accent fill and reference formatting; measured-only Tempest bars use a labeled display scale, not a target. Shared Tempest calculator adds a fifth target tab using existing c134 layout, independent unsaved UA inputs, import from draft and clear. Piecewise standard 4442-6 airflow interpolation, no extrapolation; theoretical gas differential = 4.8 × (airflow / ratio / 1500)^2, explicitly unvalidated and not adjustment guidance. Existing records, profile and CSV importer unchanged. Syntax checks only; live device and combustion validation pending.
+
+
+## V2.0.270 Beta — Furnace 310 combustion calculator
+
+Add the Furnace 310 directory entry to the existing shared firing calculator, reusing the six-burner form, graph renderer, history, comparison, print, profile and theoretical gas target calculator. No new duplicate calculator, CSS override or separate persistence layer. Independent `combustion310` state in the existing data/save/backup object; existing profiles and checks unchanged. Shared profile save now requires finite positive reference values (optional UG for six-burner references) and rolls back on save failure.
+
+F310 defaults: North American Tempest 4441-4-ARRH/F (-4-A), six burners, 5250 SCFH nominal firing airflow at 27.7 in. WC UA, 16.4 in. WC air-orifice differential; 8697 plate 558, 558 SCFH natural gas at 3.5 in. WC external gas differential, nominal 0.60 specific gravity, 80°F and 14.397 psia inlet. Default ratio/excess benchmarks 11:1/14:1, editable under Profile; 1000 BTU/SCF heat estimate assumption. UG reference not established. References:
+- Fives North American Bulletin 4441 (2006): https://www.thecombustiongroup.co.za/wp-content/uploads/2016/04/4441_bul1.pdf
+- Fives North American catalog 4441 performance table (2023): https://www.techritecontrols.com.au/cms/uploads/Techrite-Controls-Product-Fives-North-American-444x-Series--Tempest-Gas-Burner-2589.pdf#page=4
+- Fives North American ordering information: https://online.flippingbook.com/view/139515/273/
+- Bulletin 8697 table B1: https://fliphtml5.com/sxya/heej/ORIFICE_METERING_SYSTEM_Bulletin_8697/
+- 8697 catalog capacity graph: https://online.flippingbook.com/view/139515/1774/
+
+Gas Target Calculator retains shared UA-only, direct ΔP, and UA−DA methods. It estimates airflow as Qref × sqrt(P/Pref), gas flow as estimated airflow / selected ratio, and external gas differential as 3.5 × (estimated gas flow / 558)^2 at the default gas profile. Profile reference values are applied rather than hardcoded in the shared calculation. Blank, zero or invalid target inputs do not produce estimates. For F310, show estimated airflow and gas flow for each mode and compare theoretical differential with current draft gas readings. Above-reference positive inputs are labeled; square-root extrapolation and UA-only airflow are unverified for installed conditions. DA optional; do not label UA−DA as a direct differential. Calculations do not include site-specific gas/air density, chamber pressure, fuel composition or independently measured airflow corrections. No settings are written to furnace controls; target tab inputs are unsaved and independent of recorded pressures. Treat results as theoretical only, not approved operating settings or a commissioning method; verify installed configuration and combustion using approved procedures.
+
+F310 Testo CSV uses the shared firing importer with explicit channel selection, auto high-fire average or manually selected sample, and mode. DA and direct air ΔP optional; UA, UG and gas ΔP assigned to distinct channels. New F310 option keeps derived UA−DA separate from directly measured ΔP. Shared air pressure fields apply to both gas modes; use separate checks when mode conditions differ. Automatic high/low fire selection is preliminary and requires review.
+
+Seed the two supplied historical spreadsheet records only when `combustion310` is absent: 2025-11-17 Default settings and 2026-07-08 As found. HFA/LFA mapped provisionally to high/low UA; HFG treated as gas differential. 2025 ratio HFG blank; temperature, output, DA, direct air ΔP and UG not recorded. Preserve historical LFG pressures in notes because the pressure port is not documented. No invented values. The source image is the user-provided dated spreadsheet photograph.
+
+Validation: 22 inline scripts and service worker passed Node syntax checks; manifest parsed. Isolated shared-calculator execution with simulated DOM passed six-burner initialization, reference values, history seeds, all three target methods at reference pressure, invalid/blank input, import/clear, editable profile ratio, compare, save, F306 profile isolation, and simulated Testo auto-average/manual point with optional DA and independent direct ΔP. Full live browser validation could not run because the configured Chromium binary was unavailable. Mobile rendering, real CSV, end-to-end backup restore and field combustion validation remain pending. Release remains Beta.
