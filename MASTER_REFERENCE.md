@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.274)
+# Maintenance | Log — Master reference (V2.0.275)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -874,3 +874,10 @@ The latest supplied source was V272; retain all V273 furnace layout/icon and DFR
 Replace the scheduleEditor sibling-reparenting form construction with explicit containers for scheduled date, custom repeat interval, optional advance reminder and notes, using the existing master field, choice and dialog functions. The master dialog supports deferred opening for the scroll-body variant. Construct the complete form and Save/Cancel before adding the modal to the document or opening it. Keep the actions in a non-scrolling header beside the title, rather than relying on a bottom footer. Scroll only the form body. If construction fails, remove the unopened modal, log through MasterDiagnostics.runtimeFailure and show an error. Retire the old footer styling and pair-reparenting implementation; no layered override. Keep the existing calendar/reminder record schema and semantics, including existing dates, preset choices, colors and notes. Validate only visible interval fields; unsuccessful local save restores the original in-memory record and leaves the editor open.
 
 Validation: simulated DOM execution of the actual master dialog/field/choice and scheduleEditor code confirms header actions before opening, conditional interval visibility, validation, new reminder save, existing reminder edit, cancel, failed-save rollback, and injected construction failure without a stranded modal. All 22 inline scripts and service worker syntax checked; manifest and ZIP integrity verified. Live iOS rendering and keyboard checks remain pending; no actual device error log received.
+
+
+## V2.0.275 Beta — Reminder action footer and checkbox
+
+Retain V274's explicit form containers, deferred opening, error handling and save rollback. The scrollable master popup has a nonshrinking header, one independently scrolling body and a nonshrinking bottom action footer; Save and Cancel are constructed in the footer before the modal opens. This replaces the header action layout rather than adding duplicate buttons. Exclude checkboxes from the shared scheduleCompact percentage-width rule so that Advance Reminder uses the existing 22×22 px master checkbox rather than stretching to 46% of the row. No record format or scheduling behavior changes; prior calculator fixes retained. Live iPhone visual and keyboard validation pending.
+
+Validation: 22 inline scripts and service worker syntax checked; simulated DOM confirms footer order and actions, repeat visibility, save and rollback, cancel; source CSS check confirms the checkbox is excluded from percentage sizing and the body alone scrolls. Archive and manifest verified.
