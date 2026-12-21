@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.272)
+# Maintenance | Log — Master reference (V2.0.273)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -856,3 +856,12 @@ Seed F311 only if combustion311 absent: six Burner 2 checks, read four supplied 
 ### Validation
 
 22 original inline script blocks and service worker pass Node syntax checks; manifest parses. 22 isolated production-function checks with simulated DOM include all 100 chart nodes and interpolation, bounds, SI gas scaling/sensitivity, document midpoint, recomputed six source intervals from real CSVs including reordered headers/summary rows, auto high/low, manual selection, single point, invalid/duplicate channels, real CSV dialog preview and apply, lazy initialization, history copy/delete, profile isolation and rollback, impulse required on save, save rollback, theoretical scenario and separate furnace state. No actual mobile/live browser validation: Chromium executable unavailable in environment. Full backup round-trip, app navigation/rendering on device, and combustion validation pending. Release remains Beta.
+
+
+## V2.0.273 Beta — Compact F311/F312 calculator and reminder editor
+
+F311/F312 share the Hauck calculator implementation. Use the existing c113conditions two-column layout for hypothetical scenario conditions and profile inputs, and c113grid for the three-burner scenario rows (air differential, actual or proxy air and gas inlet pressure). Keep accessible full field names per burner and three-decimal display for pressure inputs. Retain copy from Measure, scenario clear, independent unsaved scenario inputs, measured-vs-hypothetical results, all limitations, and existing profile/history data. The existing mathematical functions, source records, profile assumptions, CSV mapping and pressure graph calculations are unchanged. MasterIcons now owns the calculator glyph formerly constructed inline; use the glyph for all calculator tabs that previously used a book placeholder, leaving Profile on the book icon. No new calculator, CSS override or duplicated SVG.
+
+MasterUI dialog accepts an optional scroll-body layout for forms that explicitly supply popupScrollBody and popupScrollFooter. The existing schedule/reminder editor uses it: header/footer remain nonshrinking, body alone scrolls, maximum dialog height uses the existing native visual-viewport height variable and safe area. Remove superseded schedule-only height constraints and duplicate keyboard-era schedule body rules. Other specialized dialogs retain their established scroll behavior. Custom repeat and advance reminder intervals toggle at their containing row; do not require valid hidden fields to save. Preserve defaults, scheduling schema, repeat rules and reminder state. Invalid visible values report a message rather than silently failing.
+
+Validation: 22 inline scripts and service worker syntax checked, manifest parsed; isolated production-code tests with simulated DOM cover reminder creation/save, Custom and advance visibility, both furnace nav calculator glyphs, nine independently editable scenario pressure inputs, scenario clear, and compact profile grids. Actual mobile viewport/keyboard and rendering validation pending: Chromium launcher failed in this environment. No claim of verified iPhone sizing. Export backup before updating.
