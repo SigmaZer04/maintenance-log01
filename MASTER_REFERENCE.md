@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.276)
+# Maintenance | Log — Master reference (V2.0.277)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -888,3 +888,25 @@ Validation: 22 inline scripts and service worker syntax checked; simulated DOM c
 Replace vertical auto-centering in the shared popupScroll dialog with a fixed top anchor relative to the existing visual viewport, accounting for offsetTop and safe-area margins. Keep the header and bottom Save/Cancel footer outside the scrollable body. The existing visualViewport handler now updates height and top offset together, coalesces resize/scroll in a single animation frame, and adjusts only the scroll body to reveal an obscured focused input. No global scrollIntoView for notes in these popups; other note editors retain their existing behavior. Block background document scrolling while the popup is open, and use the non-editable title for initial focus to avoid opening the native keyboard automatically. Preserve the existing native keyboard, deferred construction, actions, checkbox and scheduling data. Other modal types retain their layout. The popup stays top-anchored even when the keyboard is closed. No new parallel viewport handlers.
 
 Validation: simulated visual viewport transitions, scroll event coalescing, focused input visibility, long notes, preservation of footer actions and no page scroll in tested cases passed. All 22 script blocks and service worker syntax checked; manifest and ZIP integrity verified. Actual native iOS keyboard animation, focus handling and Safari viewport geometry remain unverified.
+
+
+## V2.0.277 Beta — Annual Full TUS and SAT Class 2/3
+
+Library → TUS Directory → Heat Treat Furnaces → individual furnace: retain the original Periodic / Initial TUS record and offer separate Full TUS and SAT Class 2/3 records for furnaces 303, 305, 306, 310, 311, 312, 313 and 314. Each annual record has its own last completed date, due date, optional scheduled date and history. Use the existing maintenance card, date editor, directory navigation, due-date calculation, interval settings, reminder/upcoming and calendar routines. No duplicate top-level directory. The two annual policy defaults are 12 Months, as requested by the user; these are tracking settings, not a determination of applicable regulatory requirements.
+
+Seed the following last-completed dates from the supplied whiteboard photograph. Seed only when the matching heat-treat furnace already exists in the Equipment Directory and the corresponding annual record is absent; never overwrite an existing annual record or invent equipment. Store under the existing per-equipment TUS record (annual277.full and annual277.sat23), preserving periodic/initial records and independent SAT probe replacement records. The existing backup data includes the nested records. Initial history includes the recorded seed date.
+
+| Furnace | Full TUS | SAT Class 2/3 |
+|---|---|---|
+| 303 | 2026-07-15 | 2026-01-14 |
+| 305 | 2026-12-03 | 2026-01-06 |
+| 306 | 2026-02-09 | 2026-02-12 |
+| 310 | 2026-09-15 | 2026-03-21 |
+| 311 | 2026-08-24 | 2026-02-03 |
+| 312 | 2026-04-13 | 2026-04-09 |
+| 313 | 2026-12-20 | 2026-01-06 |
+| 314 | 2026-05-18 | 2026-01-29 |
+
+Calendar and upcoming colors: Full TUS pink (#ff69b4); SAT Class 2/3 lime green (#a3e635). Both scheduled and calculated due dates use the category color; a scheduled date equal to the due date appears once. Expose both independent categories in Upcoming filters, reminder intervals and directory/calendar exports. Completing a new cycle clears that record's scheduled date and reminder state even when completed early, recalculates its due date and retains history. Correcting an older date does not clear an outstanding schedule. Save failure rolls back the edited record/reminder state. Existing annual policies and other maintenance families remain unchanged.
+
+Validation: 22 inline scripts and service worker pass Node syntax checks. Isolated execution of production annual functions confirms 16 seed dates, corresponding annual due dates, category colors, preservation of existing periodic TUS, independent records, early completion, invalid future dates, save rollback and no reseed of cleared date. Calendar marker and policy integration checked in source; manifest and archive verified. Actual iPhone UI/navigation, keyboard and backup restoration remain untested on device. Verify imported whiteboard dates and export a backup before updating.
