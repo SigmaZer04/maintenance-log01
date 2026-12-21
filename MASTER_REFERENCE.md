@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.275)
+# Maintenance | Log — Master reference (V2.0.276)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -881,3 +881,10 @@ Validation: simulated DOM execution of the actual master dialog/field/choice and
 Retain V274's explicit form containers, deferred opening, error handling and save rollback. The scrollable master popup has a nonshrinking header, one independently scrolling body and a nonshrinking bottom action footer; Save and Cancel are constructed in the footer before the modal opens. This replaces the header action layout rather than adding duplicate buttons. Exclude checkboxes from the shared scheduleCompact percentage-width rule so that Advance Reminder uses the existing 22×22 px master checkbox rather than stretching to 46% of the row. No record format or scheduling behavior changes; prior calculator fixes retained. Live iPhone visual and keyboard validation pending.
 
 Validation: 22 inline scripts and service worker syntax checked; simulated DOM confirms footer order and actions, repeat visibility, save and rollback, cancel; source CSS check confirms the checkbox is excluded from percentage sizing and the body alone scrolls. Archive and manifest verified.
+
+
+## V2.0.276 Beta — Stable keyboard viewport for scrollable popups
+
+Replace vertical auto-centering in the shared popupScroll dialog with a fixed top anchor relative to the existing visual viewport, accounting for offsetTop and safe-area margins. Keep the header and bottom Save/Cancel footer outside the scrollable body. The existing visualViewport handler now updates height and top offset together, coalesces resize/scroll in a single animation frame, and adjusts only the scroll body to reveal an obscured focused input. No global scrollIntoView for notes in these popups; other note editors retain their existing behavior. Block background document scrolling while the popup is open, and use the non-editable title for initial focus to avoid opening the native keyboard automatically. Preserve the existing native keyboard, deferred construction, actions, checkbox and scheduling data. Other modal types retain their layout. The popup stays top-anchored even when the keyboard is closed. No new parallel viewport handlers.
+
+Validation: simulated visual viewport transitions, scroll event coalescing, focused input visibility, long notes, preservation of footer actions and no page scroll in tested cases passed. All 22 script blocks and service worker syntax checked; manifest and ZIP integrity verified. Actual native iOS keyboard animation, focus handling and Safari viewport geometry remain unverified.
