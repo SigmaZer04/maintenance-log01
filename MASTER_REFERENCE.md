@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.280)
+# Maintenance | Log — Master reference (V2.0.281)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -933,3 +933,20 @@ Validation: 22 inline scripts and worker syntax checked; simulated production-di
 Replace the V279 setup menu header action placement. The collapsed setup menu summary contains only the existing menu name and dropdown arrow. In the existing lazy parameter-content renderer, append the Add Parameters and Delete Setup Menu actions after the final parameter row (also when the menu is empty), using the existing right-aligned controller action group and existing cyan plus/red trash icons. The footer is hidden by the native collapsed details element and is removed/recreated with its lazy content, avoiding duplicate buttons. Remove the obsolete header button placement and sizing selector. Keep controller-level toolbar and controller delete button unchanged. Existing batch editor, deletion confirmation, records, verification, and scheduling behavior remain unchanged.
 
 Validation: isolated execution of production group renderer verifies clean collapsed headers, expanded footer placement after values, empty setup menu actions, correct callback targets, repeated expansion without duplicate buttons, lazy release/reopen. 22 inline scripts and service worker pass Node syntax checks; manifest and ZIP validated. Live iPhone visual verification remains pending.
+
+
+## V2.0.281 Beta — Four Honeywell pressure controller workbook imports
+
+Use the existing Controller Directory state initialization and one-time controllerPressureImport281 marker to add the requested Pressure role records. Source workbooks are the four user-supplied "<furnace> Honeywell Pressure controller Settings.xlsx" files, Sheet1; merged A:B setup menu headings and A=recorded value/B=parameter name. Preserve workbook menu ordering, spelling and abbreviations; trim surrounding whitespace only. Preserve text and displayed numeric precision (two decimals for numeric cells with 0.00 format, General as supplied); no formulas, unit conversions or invented values. All four titles say 3200 CONTROLLER, so new records identify Honeywell UDC 3200; no source serial number or field verification date was supplied, so leave those blank. These are recorded reference settings, not recommendations or control commands.
+
+| Furnace | Setup menus | Recorded parameters |
+|---|---:|---:|
+| 15 | 10 | 69 |
+| 32 | 10 | 69 |
+| 311 | 10 | 55 |
+| 312 | 10 | 55 |
+| Total | 40 | 248 |
+
+Find existing furnace and Pressure record by ID/normalized role; create missing records only, preserving other controller IDs, metadata, histories, attachments and furnace pending Initial TUS status. For existing Pressure records, fill blank manufacturer/model and uniquely matched blank parameter values, add missing groups and parameters, match case and whitespace variations using ctrlName279, and never overwrite nonblank values. Preserve existing duplicate groups if present, append absent parameters to first matching group, and list disagreements with workbook values under the controller metadata disclosure (pressureImport281.file/conflicts). No automatic alias mapping between different abbreviations or parameter names. Preserve the existing source note and serial. Mark existing verification stale only if imported data changes; do not generate or clear Initial TUS requirements. No actual equipment changes. Marker and imported data persist through existing save/backup lifecycle and do not re-add a subsequently deleted controller.
+
+Validation: compared every embedded parameter/value in order with the four workbook sheets (248 rows); confirmed exact group counts. Executed production state initialization on fresh records and a simulated existing-record upgrade, including duplicate prevention, model/serial/history preservation, blank fill, conflicts, pending status, repeated state reads, deletion persistence, and no changes to other controllers. All 22 inline scripts and worker syntax checked, archive and manifest verified. Real iPhone rendering, device backup upgrade and field verification of controller values remain untested. Back up before installing.
