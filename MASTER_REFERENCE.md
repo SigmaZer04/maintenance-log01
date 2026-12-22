@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.283)
+# Maintenance | Log — Master reference (V2.0.284)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -970,3 +970,10 @@ Inside Edit Settings, existing setup groups can expand/collapse with editable me
 Confirm removal of stored groups/parameters, record old values and name changes in existing settings history, preserve other controllers/attachments. Renames, additions, and deletions are record structure changes and invalidate controller verification; they do not represent physical equipment changes and do not independently create or clear pending Initial TUS requirements. Changes to previously nonblank recorded values preserve the mandatory reason and Initial TUS confirmation path. Roll back groups, history, pending state and verification on failed save. Previously imported pressure settings and V282 dropdown scope fix remain unchanged.
 
 Validation: actual editor functions executed with simulated DOM for adding/editing/renaming/removing parameters and menus in one session, pre-open behavior, duplicate blocking, undo, cancel, confirmation refusal, rollback, history, original TUS path and open group restoration on redraw request. Source verified no actions in read-only menu content and retired routines absent. 22 scripts and service worker syntax checked; ZIP and manifest verified. Live mobile viewport/navigation and keyboard behavior not verified.
+
+
+## V2.0.284 Beta — Compact controller parameter rows
+
+Within the unified controller Edit Settings popup, replace the stacked parameter-name and recorded-value fields with a three-column grid: slightly wider parameter name, recorded value, existing red delete/undo button. One visible Parameter / Value column header per nonempty setup menu and a thin separator between parameter rows make the name/value pairs explicit. Keep mobile text size, flexible minimum-width-zero inputs, consistent touch controls, existing group name editing and bottom-right setup menu actions. Delete the superseded stacked-fields wrapper and CSS. No changes to draft validation, setting-change/TUS policy, storage, read-only viewer, source values, or Save/Cancel behavior.
+
+Validation: actual editor function simulated DOM confirms direct paired name/value/button per row with correct headers, new rows, delete/undo and saved pair data; syntax and ZIP/manifest checks passed. Real iPhone field truncation and layout remain unverified.
