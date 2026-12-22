@@ -1,4 +1,4 @@
-# Maintenance | Log — Master reference (V2.0.277)
+# Maintenance | Log — Master reference (V2.0.278)
 
 ## Development contract
 Use MasterIcons.render(type) or existing setIcon(button,type,label) for existing icons. Do not add new symbols without approval. Preserve specialized sizes and navigation colors. Reuse existing CSS variables and components before adding styles. Keep header actions right aligned, expanded header information stable, popup actions bottom right, checkbox adjustable accent, trash red, separators white. Preserve stored data and calculation semantics.
@@ -910,3 +910,10 @@ Seed the following last-completed dates from the supplied whiteboard photograph.
 Calendar and upcoming colors: Full TUS pink (#ff69b4); SAT Class 2/3 lime green (#a3e635). Both scheduled and calculated due dates use the category color; a scheduled date equal to the due date appears once. Expose both independent categories in Upcoming filters, reminder intervals and directory/calendar exports. Completing a new cycle clears that record's scheduled date and reminder state even when completed early, recalculates its due date and retains history. Correcting an older date does not clear an outstanding schedule. Save failure rolls back the edited record/reminder state. Existing annual policies and other maintenance families remain unchanged.
 
 Validation: 22 inline scripts and service worker pass Node syntax checks. Isolated execution of production annual functions confirms 16 seed dates, corresponding annual due dates, category colors, preservation of existing periodic TUS, independent records, early completion, invalid future dates, save rollback and no reseed of cleared date. Calendar marker and policy integration checked in source; manifest and archive verified. Actual iPhone UI/navigation, keyboard and backup restoration remain untested on device. Verify imported whiteboard dates and export a backup before updating.
+
+
+## V2.0.278 Beta — Pressure controller role
+
+The existing Controller Directory → individual furnace → Add Controller dialog offers Control, High Limit and Pressure. Pressure is available for all furnaces, including 32, 15, 311 and 312. Preserve one controller per role per furnace, the existing role-specific blank parameter template behavior, manual manufacturer/model/serial entry, parameter groups, verification, history, attachments and PDF export. Do not prepopulate pressure controller models, serials or settings; the user adds their actual hardware. No migration or change to existing controllers or the Initial TUS workflow. The existing generic controller card and persistence paths handle the new role without parallel code.
+
+Validation: actual addController function exercised with a simulated dialog for all four requested furnaces, including preservation of existing roles, duplicate rejection, independent blank template copying and subsequent serialization. All inline scripts and service worker syntax checked; archive and manifest verified. Live mobile UI not tested.
