@@ -36,6 +36,12 @@ function validate95(v){
  let media=new Set();
  array(v.attachments38,'attachments',m=>{if(!obj(m)||typeof m.id!=='string'||media.has(m.id)||typeof m.name!=='string'||!['photo','pdf'].includes(m.type)||typeof m.content!=='string'||!m.content.startsWith('data:'))return false;media.add(m.id);return true});
 }
+// Keep only metadata in UI lists. Blobs stay in IndexedDB until viewed/exported.
+function mediaMeta289(m){
+ return {id:m?.id,kind:m?.kind,key:m?.key,type:m?.type,name:m?.name,revision289:m?.revision289,size:m?.blob instanceof Blob?m.blob.size:(m?.size??0),mime:m?.blob instanceof Blob?m.blob.type:(m?.mime||''),hasBlob:m?.blob instanceof Blob?true:m?.hasBlob===true};
+}
+function sameMediaMeta289(a,b){return JSON.stringify(mediaMeta289(a))===JSON.stringify(mediaMeta289(b))}
+function backupMeta289(b){return {date:b?.date,size:new Blob([JSON.stringify(b?.data||{}),typeof b?.originalRaw==='string'?b.originalRaw:'']).size+(Array.isArray(b?.media)?b.media:[]).reduce((n,m)=>n+(m?.blob instanceof Blob?m.blob.size:0),0),count:Array.isArray(b?.media)?b.media.length:0}}
 const MaintenanceStorage285=(()=>{
  const key='maintenance-log-v1';let phase='checking',initialData=null,connection,originalRaw=null,noticeNode=null;
  function db(){if(!connection){connection=new Promise((resolve,reject)=>{
@@ -44,6 +50,35 @@ const MaintenanceStorage285=(()=>{
   r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error||Error('Attachment database unavailable'));r.onblocked=()=>reject(Error('Attachment database is blocked by another window'));
  });connection.catch(()=>{})}return connection}
  async function op(store,method,arg){let d=await db();return new Promise((resolve,reject)=>{let tx=d.transaction(store,['get','getAll'].includes(method)?'readonly':'readwrite'),r=tx.objectStore(store)[method](arg);tx.oncomplete=()=>resolve(r.result);tx.onerror=()=>reject(tx.error||r.error||Error('Storage transaction failed'));tx.onabort=()=>reject(tx.error||r.error||Error('Storage transaction aborted'))})}
+ // A cursor projects one value at a time; no array of attachment bytes is kept by the UI.
+ async function scan289(store,project){let d=await db();return new Promise((resolve,reject)=>{let tx=d.transaction(store,'readonly'),rows=[],error,r=tx.objectStore(store).openCursor();r.onsuccess=()=>{try{let c=r.result;if(c){rows.push(project(c.value));c.continue()}}catch(e){error=e;tx.abort()}};tx.oncomplete=()=>resolve(rows);tx.onerror=()=>reject(error||tx.error||r.error||Error('Storage scan failed'));tx.onabort=()=>reject(error||tx.error||Error('Storage scan aborted'))})}
+ function listMedia289(){return scan289('media',mediaMeta289)}
+ function listBackups289(){return scan289('backups',backupMeta289)}
+ function backupChecks289(project){return scan289('backups',project)}
+ function mediaReady289(){if(phase!=='ready')throw Error('Attachment writes are unavailable during startup or recovery');currentRaw288()}
+ function validMediaOwner289(m){return ['equipment','part','work','controller'].includes(m.kind)&&typeof m.key==='string'&&!!m.key.trim()}
+ function revision289(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}
+ // One read/write transaction, use add rather than put for new records, compare displayed metadata before destructive edits.
+ async function mediaWrite289(command){
+  mediaReady289();if(command.mode==='add'){validateMedia(command.rows);if(!command.rows.length||command.rows.some(m=>!m.id||!validMediaOwner289(m)))throw Error('Invalid attachment owner or empty selection')}
+  if(command.mode==='move'&&(!validMediaOwner289({kind:command.kind,key:command.from})||!validMediaOwner289({kind:command.kind,key:command.to})))throw Error('Invalid attachment association');
+  if(!['add','move','rename','replace','relink','delete'].includes(command.mode))throw Error('Unknown attachment action');
+  let d=await db();mediaReady289();return new Promise((resolve,reject)=>{let tx=d.transaction('media','readwrite'),store=tx.objectStore('media'),result=[],error;
+   function abort(e){error=e;try{tx.abort()}catch{reject(e)}}
+   function put(m){validateMedia([m]);store.put(m);result.push(m)}
+   function change(current){if(!current||!sameMediaMeta289(current,command.expected))throw Error('Attachment changed or is missing. Refresh and try again.');mediaReady289();if(command.mode==='delete'){store.delete(current.id);return}let next={...current,revision289:revision289()};
+    if(command.mode==='rename'){if(typeof command.name!=='string'||!command.name.trim())throw Error('Enter an attachment name');next.name=command.name.trim()}
+    if(command.mode==='replace'){next.name=command.name;next.blob=command.blob}
+    if(command.mode==='relink'){if(command.kind!==current.kind||!validMediaOwner289({kind:command.kind,key:command.key}))throw Error('Invalid attachment association');next.key=command.key}
+    put(next)
+   }
+   tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(error||tx.error||Error('Attachment transaction failed'));tx.onabort=()=>reject(error||tx.error||Error('Attachment transaction aborted'));
+   try{if(command.mode==='add'){for(let m of command.rows){let next={...m,revision289:revision289()};store.add(next);result.push(next)}}
+    else if(command.mode==='move'){let r=store.getAll();r.onsuccess=()=>{try{mediaReady289();for(let m of r.result)if(m.kind===command.kind&&m.key===command.from)put({...m,key:command.to,revision289:revision289()})}catch(e){abort(e)}}}
+    else {let r=store.get(command.expected?.id);r.onsuccess=()=>{try{change(r.result)}catch(e){abort(e)}}}
+   }catch(e){abort(e)}
+  })
+ }
  function record(raw){let v=JSON.parse(raw);validate95(v);return v}
  function fileDownload(name,blob){let a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
  function blobContent(blob){return new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob)})}
@@ -74,22 +109,25 @@ const MaintenanceStorage285=(()=>{
   }
   return verifySnapshot(await op('backups','get',date),row);
  }
+ // Optimistic stale-window detection; localStorage does not provide atomic compare-and-swap.
+ function currentRaw288(){let raw=localStorage.getItem(key);if(raw!==originalRaw)throw Error('Saved records changed in another window. Export an emergency backup of this window, then reopen the app.');return raw}
+ function persist288(raw){let previous=currentRaw288();if(previous===raw)return false;localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)throw Error('Local save readback did not match. Export an emergency backup before closing.');originalRaw=raw;return true}
  async function restore(incoming,recovery){
   validate95(incoming.data);validateMedia(incoming.media);validateMedia(recovery.media);
-  let oldRaw=localStorage.getItem(key),previousPhase=phase,committed=false;phase='restoring';
+  let oldRaw=phase==='ready'?currentRaw288():localStorage.getItem(key),previousPhase=phase,committed=false,rawForRestore;phase='restoring';
   try{
    // Preserve exact previous local bytes as well as in-memory records and attachment contents.
    let row={...recovery,originalRaw:oldRaw,date:'recovery95-'+new Date().toISOString()+'-'+Math.random().toString(36).slice(2,8)};
    await op('backups','add',row);await verifySnapshot(await op('backups','get',row.date),row);
    if(localStorage.getItem(key)!==oldRaw)throw Error('Records changed in another window. Recovery copy retained; retry after closing other windows.');
    let v=incoming.data,next={...v,restoreBaseline93:true,active:null,notes:v.notes||{},savedDays:v.savedDays||{},tus51:v.tus51||{},tc55:v.tc55||{}};
-   validate95(next);let raw=JSON.stringify(next),d=await db();
+   validate95(next);let raw=rawForRestore=JSON.stringify(next),d=await db();
    await new Promise((resolve,reject)=>{let tx=d.transaction('media','readwrite'),store=tx.objectStore('media');
     if(!incoming.dataOnly){store.clear();for(let m of incoming.media)store.put(m)}
-    let req=store.count();req.onsuccess=()=>{try{if(!incoming.dataOnly&&req.result!==incoming.media.length)throw Error('Restored attachment count mismatch');localStorage.setItem(key,raw);committed=true;if(localStorage.getItem(key)!==raw)throw Error('Main record readback mismatch')}catch(e){tx.abort();reject(e)}};
+    let req=store.count();req.onsuccess=()=>{try{if(!incoming.dataOnly&&req.result!==incoming.media.length)throw Error('Restored attachment count mismatch');if(localStorage.getItem(key)!==oldRaw)throw Error('Saved records changed during restore.');localStorage.setItem(key,raw);committed=true;if(localStorage.getItem(key)!==raw)throw Error('Main record readback mismatch')}catch(e){tx.abort();reject(e)}};
     tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Restore aborted'));tx.onerror=()=>reject(tx.error||Error('Restore failed'));
    });phase='restored';
-  }catch(e){if(committed){try{if(oldRaw===null)localStorage.removeItem(key);else localStorage.setItem(key,oldRaw)}catch{phase='recovery';throw Error('Restore interrupted. Recovery copy retained; reload to recovery and verify your data.')}}phase=previousPhase;throw e}
+  }catch(e){if(committed){try{if(localStorage.getItem(key)!==rawForRestore)throw Error('Records changed after restore write');if(oldRaw===null)localStorage.removeItem(key);else localStorage.setItem(key,oldRaw)}catch{phase='recovery';throw Error('Restore interrupted. Recovery copy retained; reload to recovery and verify your data.')}}phase=previousPhase;throw e}
  }
  function notice(text){
   if(!noticeNode&&!text)return;if(!noticeNode){noticeNode=document.createElement('div');noticeNode.setAttribute('role','alert');noticeNode.className='storageWarning285';Object.assign(noticeNode.style,{padding:'8px 12px',background:'#472c18',color:'#fff',fontSize:'14px',border:'1px solid #e9bc58',borderRadius:'8px'});let host=document.querySelector('main')||document.body;host.prepend(noticeNode)}
@@ -122,6 +160,6 @@ const MaintenanceStorage285=(()=>{
    document.dispatchEvent(new Event('maintenance-boot-complete'));weeklyReset59();
   }catch(e){recoveryPanel('Saved records could not be safely opened: '+(e.message||e),originalRaw,dlg)}
  }
- return Object.freeze({get phase(){return phase},get initialData(){return initialData},db,op,exportSnapshot,readBackup,restoreMessage,restore,addDated,notice,boot});
+ return Object.freeze({get phase(){return phase},get initialData(){return initialData},db,op,exportSnapshot,readBackup,restoreMessage,restore,addDated,notice,boot,currentRaw288,persist288,listMedia289,listBackups289,backupChecks289,mediaWrite289});
 })();
 MaintenanceStorage285.boot();
