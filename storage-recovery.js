@@ -1,0 +1,127 @@
+/* V2.0.285 — shared startup, validation and recovery boundary. */
+function validate95(v){
+ const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+ const fail=k=>{throw Error('Invalid '+k)};
+ const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+'T12:00:00Z'))&&new Date(x+'T12:00:00Z').toISOString().slice(0,10)===x;
+ const optionalDate=(x,k)=>{if(x!=null&&x!==''&&!date(x))fail(k)};
+ const array=(x,k,check)=>{if(x!==undefined&&(!Array.isArray(x)||!x.every(check)))fail(k)};
+ const map=(x,k,check)=>{if(x!=null&&(!obj(x)||!Object.values(x).every(check)))fail(k)};
+ if(!obj(v)||!obj(v.days))throw Error('Missing work records');
+ const ids=new Set();
+ for(const [d,rows] of Object.entries(v.days)){
+  if(!date(d)||!Array.isArray(rows))fail('work date');
+  for(const j of rows){
+   if(!obj(j)||typeof j.id!=='string'||typeof j.name!=='string'||!Number.isFinite(j.ms)||j.ms<0||ids.has(d+'|'+j.id))fail('or duplicate work record');
+   ids.add(d+'|'+j.id);array(j.parts,'job parts',obj);
+  }
+ }
+ if(v.active!=null&&(!obj(v.active)||!date(v.active.day)||typeof v.active.id!=='string'||!Number.isFinite(v.active.start)||!ids.has(v.active.day+'|'+v.active.id)))fail('active timer');
+ array(v.equipmentDirectory,'equipment directory',x=>typeof x==='string');
+ array(v.partsDirectory,'parts directory',x=>obj(x)&&(x.equipment===undefined||Array.isArray(x.equipment)&&x.equipment.every(y=>typeof y==='string')));
+ array(v.types,'calendar types',obj);
+ array(v.schedules,'schedules',x=>obj(x)&&typeof x.id==='string'&&typeof x.name==='string'&&date(x.date)&&typeof x.repeat==='string'&&(x.moves==null||obj(x.moves)&&Object.entries(x.moves).every(([k,d])=>date(k)&&date(d))));
+ array(v.periodic63,'periodic tasks',x=>obj(x)&&typeof x.name==='string'&&typeof x.id==='string'&&Array.isArray(x.history));
+ map(v.notes,'notes',x=>typeof x==='string');map(v.savedDays,'saved days',()=>true);
+ for(const k of ['maintenancePolicies67','maintenanceReminders67','warnings86','directoryChanges92','upcoming97','taskGroups42'])if(v[k]!=null&&!obj(v[k])&&!Array.isArray(v[k]))fail(k);
+ map(v.categories,'categories',x=>Array.isArray(x)&&x.every(y=>typeof y==='string'));
+ map(v.categoryAssignments,'category assignments',obj);map(v.partSubs86,'parts subcategories',x=>Array.isArray(x)&&x.every(y=>typeof y==='string'));
+ map(v.summaryCopies,'summary copies',x=>obj(x)&&Array.isArray(x.jobs)&&x.jobs.every(obj)&&typeof x.notes==='string');
+ map(v.todos,'to-do records',x=>Array.isArray(x)&&x.every(obj));array(v.todoReminders67,'to-do reminders',obj);
+ optionalDate(v.todoRollover67,'to-do rollover');
+ const survey=(r,k)=>{if(!obj(r))fail(k);for(const field of ['last','install','removed','scheduled'])optionalDate(r[field],k+' '+field);if(r.history!==undefined&&!Array.isArray(r.history))fail(k+' history');return true};
+ map(v.tus51,'TUS',r=>{survey(r,'TUS');if(r.annual277!=null){if(!obj(r.annual277))fail('annual TUS');for(const x of Object.values(r.annual277))survey(x,'annual TUS')}return true});
+ map(v.tc55,'TC',r=>obj(r)&&Object.values(r).every(x=>survey(x,'TC')));
+ map(v.dfrt61,'DFRT',r=>survey(r,'DFRT'));map(v.csi61,'CSI',r=>survey(r,'CSI'));
+ array(v.controllers138,'controllers',f=>obj(f)&&typeof f.name==='string'&&Array.isArray(f.controllers)&&f.controllers.every(c=>obj(c)&&typeof c.id==='string'&&typeof c.role==='string'&&Array.isArray(c.groups)&&Array.isArray(c.history)&&c.groups.every(g=>obj(g)&&typeof g.name==='string'&&Array.isArray(g.rows)&&g.rows.every(r=>obj(r)&&typeof r.name==='string'&&typeof r.value==='string'))));
+ let media=new Set();
+ array(v.attachments38,'attachments',m=>{if(!obj(m)||typeof m.id!=='string'||media.has(m.id)||typeof m.name!=='string'||!['photo','pdf'].includes(m.type)||typeof m.content!=='string'||!m.content.startsWith('data:'))return false;media.add(m.id);return true});
+}
+const MaintenanceStorage285=(()=>{
+ const key='maintenance-log-v1';let phase='checking',initialData=null,connection,originalRaw=null,noticeNode=null;
+ function db(){if(!connection){connection=new Promise((resolve,reject)=>{
+  let r;try{r=indexedDB.open('maintenance-log-attachments',1)}catch(e){reject(e);return}
+  r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('media'))r.result.createObjectStore('media',{keyPath:'id'});if(!r.result.objectStoreNames.contains('backups'))r.result.createObjectStore('backups',{keyPath:'date'})};
+  r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error||Error('Attachment database unavailable'));r.onblocked=()=>reject(Error('Attachment database is blocked by another window'));
+ });connection.catch(()=>{})}return connection}
+ async function op(store,method,arg){let d=await db();return new Promise((resolve,reject)=>{let tx=d.transaction(store,['get','getAll'].includes(method)?'readonly':'readwrite'),r=tx.objectStore(store)[method](arg);tx.oncomplete=()=>resolve(r.result);tx.onerror=()=>reject(tx.error||r.error||Error('Storage transaction failed'));tx.onabort=()=>reject(tx.error||r.error||Error('Storage transaction aborted'))})}
+ function record(raw){let v=JSON.parse(raw);validate95(v);return v}
+ function fileDownload(name,blob){let a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
+ function blobContent(blob){return new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob)})}
+ function validateMedia(media){if(!Array.isArray(media))throw Error('Missing attachment collection');let ids=new Set();for(const m of media){if(!m||typeof m.id!=='string'||!m.id||ids.has(m.id)||typeof m.name!=='string'||!['photo','pdf'].includes(m.type)||!(m.blob instanceof Blob)||!m.blob.size)throw Error('Invalid or duplicate attachment');ids.add(m.id)}}
+ async function exportSnapshot(snap){
+  if(!snap.data){if(typeof snap.originalRaw==='string'){fileDownload('maintenance-recovery-raw.json',new Blob([snap.originalRaw],{type:'application/json'}));return}throw Error('This recovery copy has no readable main record')}
+  validateMedia(snap.media);let base=JSON.stringify({...snap.data,attachments38:undefined,...(snap.dataOnly?{emergencyDataOnly285:true}:{})}),parts=[base.slice(0,-1),',"attachments38":['];
+  for(let i=0;i<snap.media.length;i++){let m=snap.media[i];parts.push((i?',':'')+JSON.stringify({...m,blob:undefined,content:await blobContent(m.blob)}))}
+  parts.push(']}');fileDownload(snap.emergency||snap.dataOnly?'maintenance-emergency-backup.json':'maintenance-backup.json',new Blob(parts,{type:'application/json'}));
+ }
+ async function readBackup(file){
+  let v=JSON.parse(await file.text());validate95(v);
+  let media=await Promise.all((v.attachments38||[]).map(async m=>{let response=await fetch(m.content);let blob=await response.blob();let {content,...rest}=m;return {...rest,blob}}));validateMedia(media);
+  let dataOnly=v.emergencyDataOnly285===true;delete v.attachments38;delete v.emergencyDataOnly285;return {data:v,media,dataOnly};
+ }
+ function restoreMessage(incoming){let count=Object.values(incoming.data.days).reduce((n,a)=>n+a.length,0);return 'Backup validated: '+count+' work records, '+incoming.media.length+' attachments. Replace all local records? '+(incoming.dataOnly?'This is a records-only emergency backup. Existing attachments will be kept, but missing files cannot be restored.':'Missing records and attachments will be removed.')+' A recovery copy will be saved first.'}
+ async function sameMedia(a,b){if(a.length!==b.length)return false;for(let i=0;i<a.length;i++){let x=a[i],y=b[i];if(JSON.stringify({...x,blob:undefined})!==JSON.stringify({...y,blob:undefined})||x.blob.size!==y.blob.size||x.blob.type!==y.blob.type)return false;let u=new Uint8Array(await x.blob.arrayBuffer()),v=new Uint8Array(await y.blob.arrayBuffer());if(!u.every((n,j)=>n===v[j]))return false}return true}
+ async function verifySnapshot(saved,expected){if(!saved||JSON.stringify(saved.data)!==JSON.stringify(expected.data)||saved.originalRaw!==expected.originalRaw||!await sameMedia(saved.media,expected.media))throw Error('Recovery/backup readback mismatch');return saved}
+ async function addDated(date,snap,weekly=false){
+  validate95(snap.data);validateMedia(snap.media);let row={date,...snap};
+  try{await op('backups','add',row)}catch(e){
+   // A failed add may mean this date exists. Never replace the existing record.
+   let existing=await op('backups','get',date);if(!existing)throw e;validate95(existing.data);validateMedia(existing.media);
+   if(!weekly)return {...existing,existingDate:true};
+   if(JSON.stringify(existing.data)===JSON.stringify(snap.data)&&await sameMedia(existing.media,snap.media))return existing;
+   let alternate={...snap,date:'recovery95-weekly-'+new Date().toISOString()+'-'+Math.random().toString(36).slice(2,8)};
+   await op('backups','add',alternate);return verifySnapshot(await op('backups','get',alternate.date),alternate)
+  }
+  return verifySnapshot(await op('backups','get',date),row);
+ }
+ async function restore(incoming,recovery){
+  validate95(incoming.data);validateMedia(incoming.media);validateMedia(recovery.media);
+  let oldRaw=localStorage.getItem(key),previousPhase=phase,committed=false;phase='restoring';
+  try{
+   // Preserve exact previous local bytes as well as in-memory records and attachment contents.
+   let row={...recovery,originalRaw:oldRaw,date:'recovery95-'+new Date().toISOString()+'-'+Math.random().toString(36).slice(2,8)};
+   await op('backups','add',row);await verifySnapshot(await op('backups','get',row.date),row);
+   if(localStorage.getItem(key)!==oldRaw)throw Error('Records changed in another window. Recovery copy retained; retry after closing other windows.');
+   let v=incoming.data,next={...v,restoreBaseline93:true,active:null,notes:v.notes||{},savedDays:v.savedDays||{},tus51:v.tus51||{},tc55:v.tc55||{}};
+   validate95(next);let raw=JSON.stringify(next),d=await db();
+   await new Promise((resolve,reject)=>{let tx=d.transaction('media','readwrite'),store=tx.objectStore('media');
+    if(!incoming.dataOnly){store.clear();for(let m of incoming.media)store.put(m)}
+    let req=store.count();req.onsuccess=()=>{try{if(!incoming.dataOnly&&req.result!==incoming.media.length)throw Error('Restored attachment count mismatch');localStorage.setItem(key,raw);committed=true;if(localStorage.getItem(key)!==raw)throw Error('Main record readback mismatch')}catch(e){tx.abort();reject(e)}};
+    tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Restore aborted'));tx.onerror=()=>reject(tx.error||Error('Restore failed'));
+   });phase='restored';
+  }catch(e){if(committed){try{if(oldRaw===null)localStorage.removeItem(key);else localStorage.setItem(key,oldRaw)}catch{phase='recovery';throw Error('Restore interrupted. Recovery copy retained; reload to recovery and verify your data.')}}phase=previousPhase;throw e}
+ }
+ function notice(text){
+  if(!noticeNode&&!text)return;if(!noticeNode){noticeNode=document.createElement('div');noticeNode.setAttribute('role','alert');noticeNode.className='storageWarning285';Object.assign(noticeNode.style,{padding:'8px 12px',background:'#472c18',color:'#fff',fontSize:'14px',border:'1px solid #e9bc58',borderRadius:'8px'});let host=document.querySelector('main')||document.body;host.prepend(noticeNode)}
+  noticeNode.textContent=text;noticeNode.hidden=!text;noticeNode.style.display=text?'':'none';
+ }
+ function button(label,fn){let b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b}
+ function recoveryPanel(reason,raw,existingDialog){
+  phase='recovery';let dlg=existingDialog||document.createElement('dialog');if(!dlg.isConnected)document.body.append(dlg);dlg.replaceChildren();dlg.setAttribute('aria-label','Maintenance Log recovery');dlg.addEventListener('cancel',e=>e.preventDefault());
+  let title=document.createElement('h2');title.textContent='DATA RECOVERY';let desc=document.createElement('p');desc.textContent=reason+' Normal startup and automatic backups are blocked. Existing records and backups have not been replaced.';let status=document.createElement('p');status.setAttribute('role','status');let actions=document.createElement('div');actions.style.display='grid';actions.style.gap='8px';dlg.append(title,desc,status,actions);
+  let busy=false;async function run(fn){if(busy)return;busy=true;for(let b of actions.querySelectorAll('button'))b.disabled=true;try{await fn()}catch(e){status.textContent=e.message||String(e)}finally{busy=false;for(let b of actions.querySelectorAll('button'))b.disabled=false}}
+  async function recover(incoming){for(let old of actions.querySelectorAll('[data-confirm-restore]'))old.remove();status.textContent=restoreMessage(incoming);let yes=button('Confirm restore',()=>run(async()=>{let current=null;try{if(raw!==null)current=record(raw)}catch{}let media=await op('media','getAll');await restore(incoming,{data:current,media});location.reload()}));yes.dataset.confirmRestore='yes';actions.append(yes)}
+  if(raw!==null)actions.append(button('Export original record (raw)',()=>fileDownload('maintenance-recovery-raw.json',new Blob([raw],{type:'application/json'}))));
+  let file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.hidden=true;dlg.append(file);file.onchange=()=>run(async()=>{if(file.files[0])await recover(await readBackup(file.files[0]));file.value=''});
+  actions.append(button('Restore from backup file',()=>file.click()),button('Show saved backups',()=>run(async()=>{let rows=await op('backups','getAll');status.textContent=rows.length?rows.length+' saved backups found. Select one to review or export.':'No saved backups found.';for(let old of actions.querySelectorAll('[data-backup]'))old.remove();for(let row of rows.sort((a,b)=>String(b.date).localeCompare(String(a.date)))){let exportButton=button('Export '+row.date,()=>run(()=>exportSnapshot(row)));exportButton.dataset.backup='yes';actions.append(exportButton);try{validate95(row.data);validateMedia(row.media);let b=button('Restore '+row.date,()=>run(()=>recover(row)));b.dataset.backup='yes';actions.append(b)}catch{}}})),button('Retry startup',()=>location.reload()));
+  if(!dlg.open)dlg.showModal();
+ }
+ async function boot(){
+  let dlg=document.createElement('dialog');dlg.setAttribute('aria-label','Checking saved records');dlg.textContent='Checking saved records…';document.body.append(dlg);dlg.addEventListener('cancel',e=>e.preventDefault());dlg.showModal();
+  try{
+   originalRaw=localStorage.getItem(key);
+   if(originalRaw!==null){initialData=record(originalRaw)}
+   else{let [backups,media]=await Promise.all([op('backups','getAll'),op('media','getAll')]);if(backups.length||media.length)throw Error('The main record is missing but saved backups or attachments still exist.');initialData={days:{},active:null}}
+   if(localStorage.getItem(key)!==originalRaw)throw Error('Saved records changed during startup. Retry.');
+   phase='booting';let error=null;let capture=e=>{error=e.message||'Startup script failed'};window.addEventListener('error',capture);
+   try{for(let inert of [...document.querySelectorAll('script[type="application/x-maintenance-script"]')]){let active=document.createElement('script');if(inert.id)active.id=inert.id;active.textContent=inert.textContent;inert.replaceWith(active);if(error)throw Error(error)}}finally{window.removeEventListener('error',capture)}
+   if(localStorage.getItem(key)!==originalRaw)throw Error('Saved records changed during initialization. Retry.');
+   validate95(initialData);phase='ready';dlg.close();dlg.remove();
+   // Normal startup only commits once the full app has initialized successfully.
+   if(!save())notice('Local storage could not be saved. Export a backup in Settings before closing.');
+   document.dispatchEvent(new Event('maintenance-boot-complete'));weeklyReset59();
+  }catch(e){recoveryPanel('Saved records could not be safely opened: '+(e.message||e),originalRaw,dlg)}
+ }
+ return Object.freeze({get phase(){return phase},get initialData(){return initialData},db,op,exportSnapshot,readBackup,restoreMessage,restore,addDated,notice,boot});
+})();
+MaintenanceStorage285.boot();
