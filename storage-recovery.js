@@ -27,13 +27,13 @@ const AltSat291=(()=>{
  function requirement(oldCert,newCert){let a=certKey(oldCert),b=certKey(newCert);return !a||!b?'unknown':a===b?'not-required':'required'}
  function eligible(f,unit){return f?.kind==='ht'&&unit==='control'}
  function previous(r){if(!r?.install||!Array.isArray(r.history))return null;return r.history.reduce((best,h)=>h?.install&&h.install<r.install&&(!h.removed||h.removed<=r.install)&&(!best||h.install>=best.install)?h:best,null)}
- function context(r){let p=previous(r);return {install:r?.install||'',serial:String(r?.serial??''),cert:certText(r?.cert),previousInstall:p?.install||'',previousSerial:String(p?.serial??''),previousCert:certText(p?.cert)}}
- function matches(record,ctx){return !!ctx.install&&!!ctx.previousInstall&&record?.install===ctx.install&&record?.previousInstall===ctx.previousInstall&&record?.serial===ctx.serial&&record?.previousSerial===ctx.previousSerial&&requirement(record.oldCert,ctx.previousCert)==='not-required'&&requirement(record.newCert,ctx.cert)==='not-required'}
+ function context(r){let candidate=r?.altSatPending292;if(candidate)return {install:candidate.install,serial:candidate.serial,cert:certText(candidate.cert),previousInstall:r.install||'',previousSerial:String(r.serial??''),previousCert:certText(r.cert),replacementId:candidate.id};let p=previous(r);return {install:r?.install||'',serial:String(r?.serial??''),cert:certText(r?.cert),previousInstall:p?.install||'',previousSerial:String(p?.serial??''),previousCert:certText(p?.cert),...(r?.altSatAccepted292?{replacementId:r.altSatAccepted292}:{})}}
+ function matches(record,ctx){return !!ctx.install&&!!ctx.previousInstall&&(!ctx.replacementId||record?.replacementId===ctx.replacementId)&&record?.install===ctx.install&&record?.previousInstall===ctx.previousInstall&&record?.serial===ctx.serial&&record?.previousSerial===ctx.previousSerial&&requirement(record.oldCert,ctx.previousCert)==='not-required'&&requirement(record.newCert,ctx.cert)==='not-required'}
  function matching(r){let ctx=context(r);return (Array.isArray(r?.altSat291)?r.altSat291:[]).filter(x=>matches(x,ctx)).at(-1)||null}
  function validRecord(r){
   return !!r&&r.version===1&&typeof r.id==='string'&&!!r.id&&typeof r.date==='string'&&
    ['install','serial','previousInstall','previousSerial','oldCert','newCert','probeCert'].every(k=>typeof r[k]==='string')&&
-   !!certKey(r.oldCert)&&!!certKey(r.newCert)&&Array.isArray(r.rows)&&r.rows.length>0&&
+   !!certKey(r.oldCert)&&!!certKey(r.newCert)&&(r.replacementId===undefined||typeof r.replacementId==='string'&&!!r.replacementId)&&Array.isArray(r.rows)&&r.rows.length>0&&
    r.rows.every(row=>row&&keys.every(k=>typeof row[k]==='string')&&evaluate(row).valid);
  }
  return Object.freeze({evaluate,overall,certText,certKey,requirement,eligible,previous,context,matches,matching,validRecord,keys});
@@ -70,7 +70,7 @@ function validate95(v){
  optionalDate(v.todoRollover67,'to-do rollover');
  const survey=(r,k)=>{if(!obj(r))fail(k);for(const field of ['last','install','removed','scheduled'])optionalDate(r[field],k+' '+field);if(r.history!==undefined&&!Array.isArray(r.history))fail(k+' history');return true};
  map(v.tus51,'TUS',r=>{survey(r,'TUS');if(r.annual277!=null){if(!obj(r.annual277))fail('annual TUS');for(const x of Object.values(r.annual277))survey(x,'annual TUS')}return true});
- map(v.tc55,'TC',r=>obj(r)&&Object.values(r).every(x=>{survey(x,'TC');array(x.altSat291,'ALT SAT history',h=>AltSat291.validRecord(h)&&date(h.date)&&(!h.install||date(h.install))&&(!h.previousInstall||date(h.previousInstall)));return true}));
+ map(v.tc55,'TC',r=>obj(r)&&Object.values(r).every(x=>{survey(x,'TC');array(x.altSat291,'ALT SAT history',h=>AltSat291.validRecord(h)&&date(h.date)&&(!h.install||date(h.install))&&(!h.previousInstall||date(h.previousInstall)));if(x.altSatPending292!==undefined){let p=x.altSatPending292;if(!obj(p)||typeof p.id!=='string'||!p.id||!date(p.install)||!date(x.install)||p.install<=x.install||(x.removed&&p.install<x.removed)||typeof p.serial!=='string'||typeof p.cert!=='string')fail('ALT SAT pending replacement')}if(x.altSatAccepted292!==undefined&&(typeof x.altSatAccepted292!=='string'||!x.altSatAccepted292))fail('ALT SAT accepted replacement');array(x.altSatCanceled292,'ALT SAT cancellation history',c=>obj(c)&&date(c.date)&&date(c.install)&&typeof c.serial==='string'&&typeof c.cert==='string'&&typeof c.replacementId==='string'&&typeof c.attemptId==='string');return true}));
  map(v.dfrt61,'DFRT',r=>survey(r,'DFRT'));map(v.csi61,'CSI',r=>survey(r,'CSI'));
  array(v.controllers138,'controllers',f=>obj(f)&&typeof f.name==='string'&&Array.isArray(f.controllers)&&f.controllers.every(c=>obj(c)&&typeof c.id==='string'&&typeof c.role==='string'&&Array.isArray(c.groups)&&Array.isArray(c.history)&&c.groups.every(g=>obj(g)&&typeof g.name==='string'&&Array.isArray(g.rows)&&g.rows.every(r=>obj(r)&&typeof r.name==='string'&&typeof r.value==='string'))));
  let media=new Set();
