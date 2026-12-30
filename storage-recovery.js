@@ -10,13 +10,14 @@ const AltSat291=(()=>{
   if(!Number.isSafeInteger(whole)||whole>1000000)return null;
   let n=whole*scale+fraction;return n<=1000000*scale?(m[1]==='-'?-n:n):null;
  }
+ function classFor(value){let sp=number(value);if(sp===null||sp<0||sp>2200*scale||sp%scale!==0)return null;return sp<=1400*scale?{cls:2,tolerance:10}:{cls:3,tolerance:15}}
  function evaluate(row){
   let n=keys.map(k=>number(row?.[k]));
   if(n.some(v=>v===null))return {valid:false,message:'Enter all five numbers (up to six decimal places).'};
   let [sp,oldCF,newCF,minTUS,maxTUS]=n;
-  if(sp<0||sp>2200*scale||sp%scale!==0)return {valid:false,message:'Set temperature must be a whole number from 0 to 2200°F.'};
+  if(!classFor(row.set))return {valid:false,message:'Set temperature must be a whole number from 0 to 2200°F.'};
   if(minTUS>maxTUS)return {valid:false,message:'Minimum TUS cannot exceed maximum TUS.'};
-  let cls=sp<=1400*scale?2:3,tolerance=(cls===2?10:15)*scale,difference=newCF-oldCF,
+  let classification=classFor(row.set),cls=classification.cls,tolerance=classification.tolerance*scale,difference=newCF-oldCF,
       actualMin=minTUS+difference,actualMax=maxTUS+difference,lower=sp-tolerance,upper=sp+tolerance,
       minPass=actualMin>=lower&&actualMin<=upper,maxPass=actualMax>=lower&&actualMax<=upper;
   return {valid:true,cls,tolerance:tolerance/scale,difference:difference/scale,actualMin:actualMin/scale,actualMax:actualMax/scale,lower:lower/scale,upper:upper/scale,minPass,maxPass,pass:minPass&&maxPass};
@@ -36,7 +37,7 @@ const AltSat291=(()=>{
    !!certKey(r.oldCert)&&!!certKey(r.newCert)&&(r.replacementId===undefined||typeof r.replacementId==='string'&&!!r.replacementId)&&Array.isArray(r.rows)&&r.rows.length>0&&
    r.rows.every(row=>row&&keys.every(k=>typeof row[k]==='string')&&evaluate(row).valid);
  }
- return Object.freeze({evaluate,overall,certText,certKey,requirement,eligible,previous,context,matches,matching,validRecord,keys});
+ return Object.freeze({classFor,evaluate,overall,certText,certKey,requirement,eligible,previous,context,matches,matching,validRecord,keys});
 })();
 /* V2.0.285 — shared startup, validation and recovery boundary. */
 function validate95(v){
