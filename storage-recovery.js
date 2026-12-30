@@ -1,3 +1,43 @@
+/* ALT SAT v1: user-specified heat-treat control TC evaluation rules.
+   Fixed-point micro-degrees prevent floating-point errors at tolerance edges. */
+const AltSat291=(()=>{
+ const scale=1000000,keys=['set','oldCF','newCF','minTUS','maxTUS'];
+ function number(v){
+  if(typeof v!=='string'&&typeof v!=='number')return null;
+  let s=String(v).trim(),m=/^([+-]?)(?:(\d+)(?:\.(\d{0,6}))?|\.(\d{1,6}))$/.exec(s);
+  if(!m)return null;
+  let whole=Number(m[2]||0),fraction=Number((m[3]??m[4]??'').padEnd(6,'0'));
+  if(!Number.isSafeInteger(whole)||whole>1000000)return null;
+  let n=whole*scale+fraction;return n<=1000000*scale?(m[1]==='-'?-n:n):null;
+ }
+ function evaluate(row){
+  let n=keys.map(k=>number(row?.[k]));
+  if(n.some(v=>v===null))return {valid:false,message:'Enter all five numbers (up to six decimal places).'};
+  let [sp,oldCF,newCF,minTUS,maxTUS]=n;
+  if(sp<0||sp>2200*scale||sp%scale!==0)return {valid:false,message:'Set temperature must be a whole number from 0 to 2200°F.'};
+  if(minTUS>maxTUS)return {valid:false,message:'Minimum TUS cannot exceed maximum TUS.'};
+  let cls=sp<=1400*scale?2:3,tolerance=(cls===2?10:15)*scale,difference=newCF-oldCF,
+      actualMin=minTUS+difference,actualMax=maxTUS+difference,lower=sp-tolerance,upper=sp+tolerance,
+      minPass=actualMin>=lower&&actualMin<=upper,maxPass=actualMax>=lower&&actualMax<=upper;
+  return {valid:true,cls,tolerance:tolerance/scale,difference:difference/scale,actualMin:actualMin/scale,actualMax:actualMax/scale,lower:lower/scale,upper:upper/scale,minPass,maxPass,pass:minPass&&maxPass};
+ }
+ function overall(rows){let points=Array.isArray(rows)?rows.map(evaluate):[],complete=points.length>0&&points.every(p=>p.valid);return {points,complete,pass:complete&&points.every(p=>p.pass),failed:points.filter(p=>p.valid&&!p.pass).length,passed:points.filter(p=>p.valid&&p.pass).length}}
+ function certText(v){return String(v??'').trim().replace(/^N\s*[-–—−]\s*/i,'').trim()}
+ function certKey(v){return certText(v).toUpperCase()}
+ function requirement(oldCert,newCert){let a=certKey(oldCert),b=certKey(newCert);return !a||!b?'unknown':a===b?'not-required':'required'}
+ function eligible(f,unit){return f?.kind==='ht'&&unit==='control'}
+ function previous(r){if(!r?.install||!Array.isArray(r.history))return null;return r.history.reduce((best,h)=>h?.install&&h.install<r.install&&(!h.removed||h.removed<=r.install)&&(!best||h.install>=best.install)?h:best,null)}
+ function context(r){let p=previous(r);return {install:r?.install||'',serial:String(r?.serial??''),cert:certText(r?.cert),previousInstall:p?.install||'',previousSerial:String(p?.serial??''),previousCert:certText(p?.cert)}}
+ function matches(record,ctx){return !!ctx.install&&!!ctx.previousInstall&&record?.install===ctx.install&&record?.previousInstall===ctx.previousInstall&&record?.serial===ctx.serial&&record?.previousSerial===ctx.previousSerial&&requirement(record.oldCert,ctx.previousCert)==='not-required'&&requirement(record.newCert,ctx.cert)==='not-required'}
+ function matching(r){let ctx=context(r);return (Array.isArray(r?.altSat291)?r.altSat291:[]).filter(x=>matches(x,ctx)).at(-1)||null}
+ function validRecord(r){
+  return !!r&&r.version===1&&typeof r.id==='string'&&!!r.id&&typeof r.date==='string'&&
+   ['install','serial','previousInstall','previousSerial','oldCert','newCert','probeCert'].every(k=>typeof r[k]==='string')&&
+   !!certKey(r.oldCert)&&!!certKey(r.newCert)&&Array.isArray(r.rows)&&r.rows.length>0&&
+   r.rows.every(row=>row&&keys.every(k=>typeof row[k]==='string')&&evaluate(row).valid);
+ }
+ return Object.freeze({evaluate,overall,certText,certKey,requirement,eligible,previous,context,matches,matching,validRecord,keys});
+})();
 /* V2.0.285 — shared startup, validation and recovery boundary. */
 function validate95(v){
  const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -30,7 +70,7 @@ function validate95(v){
  optionalDate(v.todoRollover67,'to-do rollover');
  const survey=(r,k)=>{if(!obj(r))fail(k);for(const field of ['last','install','removed','scheduled'])optionalDate(r[field],k+' '+field);if(r.history!==undefined&&!Array.isArray(r.history))fail(k+' history');return true};
  map(v.tus51,'TUS',r=>{survey(r,'TUS');if(r.annual277!=null){if(!obj(r.annual277))fail('annual TUS');for(const x of Object.values(r.annual277))survey(x,'annual TUS')}return true});
- map(v.tc55,'TC',r=>obj(r)&&Object.values(r).every(x=>survey(x,'TC')));
+ map(v.tc55,'TC',r=>obj(r)&&Object.values(r).every(x=>{survey(x,'TC');array(x.altSat291,'ALT SAT history',h=>AltSat291.validRecord(h)&&date(h.date)&&(!h.install||date(h.install))&&(!h.previousInstall||date(h.previousInstall)));return true}));
  map(v.dfrt61,'DFRT',r=>survey(r,'DFRT'));map(v.csi61,'CSI',r=>survey(r,'CSI'));
  array(v.controllers138,'controllers',f=>obj(f)&&typeof f.name==='string'&&Array.isArray(f.controllers)&&f.controllers.every(c=>obj(c)&&typeof c.id==='string'&&typeof c.role==='string'&&Array.isArray(c.groups)&&Array.isArray(c.history)&&c.groups.every(g=>obj(g)&&typeof g.name==='string'&&Array.isArray(g.rows)&&g.rows.every(r=>obj(r)&&typeof r.name==='string'&&typeof r.value==='string'))));
  let media=new Set();
